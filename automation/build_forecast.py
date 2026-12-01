@@ -48,6 +48,18 @@
 予定データが古い・足りない場合は旧方式に自動で戻す。旧方式の値は legacy_forecast に残す。
 検証は10月の4時点のみで、しかも当時まだ結果の出ていない期間の割合を使ったため、精度は未証明（参考値）。
 
+【2026-12-01 改修（11月の振り返りによる）】
+11月の公開値（113時点）を最終226件で採点すると、平均誤差は7.5%、幅に入ったのは77時点中20。原因は3つ。
+  ① 当日を「終わった日」として扱っていた：当日分の報告は夜にかけて入るため、朝〜昼の見込みが-8%前後低く出ていた。
+     → その日の残り（曜日区分の過去平均 − 今日ここまでの実績、0未満は0）を足す。
+  ② 予定積み上げと曜日別ペースは得意な月が逆だった（10月は予定積み上げ、11月は曜日別ペースが近い）。
+     11月は予定の数がほぼ一定（206〜247件）なのに7日間の成約が43〜65件と振れ、予定数だけでは読めなかった。
+     → どちらかに賭けず、2つの平均を中心値にする。
+  ③ 幅が狭すぎた（成約割合の最小〜最大）→ 過去の完了月で「同じ残り日数のとき実績が見込みから何%ずれたか」
+     の10%点〜90%点を幅にする。
+  ①〜③で11月113時点の平均誤差は7.5%→5.0%、幅の包含は26%→94%（幅には11月自身の外れ方も含むため甘め）。
+  月末に成約が集まる補正・λ/学習期間の変更は、9月・11月は改善するが10月を大きく悪化させるため採用しない。
+
 使い方:
   from build_forecast import build_forecast
   fc = build_forecast(roster_csv, closing_csv, attendance_csv, "2026/09/21", shodan_json="...")
@@ -90,7 +102,12 @@ MIN_REAL_RATE_ROWS = 5       # 実測の成約割合がこの件数たまった�
 MAX_RATE_ROWS = 8            # 成約割合の算出に使う直近の件数
 MIN_BOOKED_FOR_RATE = 30     # 予定がこれ未満の日は成約割合の計算に使わない
 MIN_BOOKED_PER_DAY = 4       # 予定が1日あたりこれ未満なら予定データ不足として旧方式に戻す
-BAND_MONTHS = 3              # 幅の算出に使う直近の完了月数
+BAND_MONTHS = 3              # 幅の算出に使う直近の完了月数（従来の幅。過去の外れ方が取れない時だけ使う）
+BLEND_SCHEDULE_WEIGHT = 0.5  # 中心値＝予定積み上げ×この重み＋曜日別ペース×(1−この重み)（2026-12-01）
+ERROR_BAND_MONTHS = 6        # 幅の算出に使う完了月の数（過去の外れ方の分布）
+ERROR_BAND_Q = (0.10, 0.90)  # 幅＝外れ方の10%点〜90%点
+MIN_ERROR_BAND_MONTHS = 2    # 外れ方を取れる完了月がこれ未満なら従来の幅を使う
+JST = datetime.timezone(datetime.timedelta(hours=9))
 # 初期値: 10月前半に実際に保存されていた商談予定の7日先の件数（当時は取得漏れあり）
 SEED_BOOKED = [("2026/10/05", 174), ("2026/10/08", 163), ("2026/10/09", 151),
                ("2026/10/10", 160), ("2026/10/11", 204)]
@@ -486,6 +503,64 @@ def write_ledger_row(ledger_dir, asof_date, schedule, metric):
         json.dump(row, f, ensure_ascii=False, separators=(",", ":"))
 
 
+def today_remaining(daily, y, m, asof_day, in_progress):
+    """その日がまだ途中なら、その日の残り分（曜日区分の過去平均 − 今日ここまでの実績、0未満は0）を返す。
+
+    当日分の報告は夜にかけて入るため、日中の見込みは当日分が欠けて低く出る（11月は朝〜昼で-8%前後）。"""
+    if not in_progress:
+        return 0.0
+    prof = _profile(daily, _prev_months(y, m, TRAIN_WINDOW_MONTHS))
+    expected = prof.get(day_type(y, m, asof_day), 0)
+    return max(0.0, expected - daily.get(_ds(y, m, asof_day), 0))
+
+
+def _band_bucket(remaining_days):
+    if remaining_days >= 21:
+        return "21日以上"
+    if remaining_days >= 11:
+        return "11〜20日"
+    if remaining_days >= 6:
+        return "6〜10日"
+    return "5日以下"
+
+
+def _quantile(vals, p):
+    v = sorted(vals)
+    k = (len(v) - 1) * p
+    i = int(k)
+    j = min(i + 1, len(v) - 1)
+    return v[i] + (v[j] - v[i]) * (k - i)
+
+
+def empirical_band(daily, y, m, asof_day):
+    """過去の完了月で「同じ残り日数のとき、曜日別ペースの見込みに対して実績が何%ずれたか」を集め、
+    10%点〜90%点を返す。取れる月が少なければ None（呼び出し側で従来の幅を使う）。
+
+    予定積み上げの記録は11月分しかなく外れ方の分布が作れないため、曜日別ペースの外れ方で代用する。"""
+    pool, used = defaultdict(list), []
+    for (py, pm) in _completed_months(daily, y, m, lookback=ERROR_BAND_MONTHS):
+        has_history = any(sum(daily.get(_ds(qy, qm, d), 0) for d in range(1, _days_in(qy, qm) + 1))
+                          for (qy, qm) in _prev_months(py, pm, TRAIN_WINDOW_MONTHS))
+        n = _days_in(py, pm)
+        final = sum(daily.get(_ds(py, pm, d), 0) for d in range(1, n + 1))
+        if not has_history or not final:
+            continue  # 過去の平均が作れない月（データ開始月）は外れ方が歪むので使わない
+        used.append(f"{py}/{pm:02d}")
+        for d in range(1, n):
+            f = forecast_flow(daily, py, pm, d)["forecast"]
+            if f:
+                pool[_band_bucket(n - d)].append(final / f - 1)
+    if len(used) < MIN_ERROR_BAND_MONTHS:
+        return None
+    bucket = _band_bucket(_days_in(y, m) - asof_day)
+    vals = pool.get(bucket) or []
+    if len(vals) < 5:
+        vals = [v for vs in pool.values() for v in vs]
+    lo, hi = _quantile(vals, ERROR_BAND_Q[0]), _quantile(vals, ERROR_BAND_Q[1])
+    return {"q_low": round(min(lo, 0.0), 4), "q_high": round(max(hi, 0.0), 4),
+            "bucket": bucket, "months": used, "n": len(vals)}
+
+
 def build_company_forecast(companies, prev_companies, forecast, y, m, asof_day):
     """会社別の月末見込み。全体と同じ見込みに合計が一致するように残り分を配分する。
 
@@ -539,7 +614,7 @@ def build_forecast(roster_csv, closing_csv, attendance_csv, asof, shodan_json=No
         "model": {
             "flow": "曜日プロファイル加算方式（経過分は確定値、残り日に区分別平均を加算）",
             "stock": "到達率モデル（ユニーク人数の飽和カーブを到達率で割り戻す）",
-            "seiyaku": "商談予定積み上げ（実績＋今後7日の予定×成約割合＋8日目以降の曜日別平均）",
+            "seiyaku": "予定積み上げ（実績＋今後7日の予定×成約割合＋8日目以降の曜日別平均）と曜日別ペースの平均＋当日の残り",
             "train_window_months": TRAIN_WINDOW_MONTHS,
             "lambda": FLOW_LAMBDA,
         },
@@ -569,19 +644,44 @@ def build_forecast(roster_csv, closing_csv, attendance_csv, asof, shodan_json=No
             res["note"] = (f"完了月が{len(completed)}ヶ月しかなく精度検証ができないため参考値です"
                            "（月を重ねると自動的に検証されます）")
         if key == "seiyaku":
-            # 旧方式の値は比較用に残し、使える日は商談予定積み上げの値を表の数字にする
-            res["legacy_forecast"] = res["forecast"]
+            # 中心値＝予定積み上げと曜日別ペースの平均＋当日の残り（2026-12-01 改修・モジュール冒頭参照）。
+            # 曜日別ペース（旧方式）の値は比較用に legacy_forecast に残す。
+            legacy = res["forecast"]
+            res["legacy_forecast"] = legacy
             res["method"] = "legacy"
+            in_progress = asof == datetime.datetime.now(JST).strftime("%Y/%m/%d")
+            add_today = today_remaining(daily, y, m, asof_day, in_progress)
             pipe, reason = forecast_with_schedule(daily, schedule, ledger_rows, y, m, asof_day)
+            sched_fc = None
             if pipe:
+                sched_fc = pipe["forecast"]
                 res.update(pipe)
                 res["method"] = "schedule"
                 res["verified"] = False
                 res["backtest"] = None
-                res["note"] = "2026年11月に切り替えた新方式の参考値です（検証は10月の4時点のみで、精度は未証明）"
+                center = BLEND_SCHEDULE_WEIGHT * sched_fc + (1 - BLEND_SCHEDULE_WEIGHT) * legacy
             else:
                 res["fallback_reason"] = reason
                 print(f"[forecast] 成約の新方式を使えず旧方式で算出: {reason}", file=sys.stderr)
+                center = legacy
+            center += add_today
+            res["forecast"] = round(center)
+            band = empirical_band(daily, y, m, asof_day)
+            if band:
+                res["forecast_low"] = max(res["actual"], round(center * (1 + band["q_low"])))
+                res["forecast_high"] = max(res["forecast"], round(center * (1 + band["q_high"])))
+            res["combine"] = {
+                "schedule_forecast": sched_fc,
+                "pace_forecast": legacy,
+                "weight_schedule": BLEND_SCHEDULE_WEIGHT if sched_fc is not None else 0.0,
+                "today_remaining": round(add_today, 1),
+                "in_progress": in_progress,
+                "band": band,
+            }
+            res["verified"] = False
+            res["backtest"] = None
+            res["note"] = ("2026年12月改修の参考値です（予定積み上げと曜日別ペースの平均＋当日の残り。"
+                           "11月の113時点で平均誤差5.0%相当・検証は1か月分）")
         out["metrics"][key] = res
 
     # --- 成約率（派生値） ---

@@ -1307,10 +1307,16 @@ function contribCell(c, metric, tkey){
 function forecastMethodNote(){
   const s = (FORECAST.metrics || {}).seiyaku;
   const base = 'アポ数は、経過分は実績どおり、残りの日は曜日・祝日区分ごとの過去平均（直近6か月）を足し込んでいます。';
+  const cb = s && s.combine;
+  const todayTxt = cb && cb.today_remaining > 0 ? ` ＋ <b>今日の残り ${Math.round(cb.today_remaining)}件</b>（今日の報告は夜にかけて入るため、曜日の過去平均から今日の分を補っています）` : '';
+  const bandTxt = cb && cb.band ? `幅は、過去の月（${cb.band.months.join('・')}）で同じ残り日数（${cb.band.bucket}）のときに、実績が見込みからどれだけずれたか（10〜90%の範囲：${(cb.band.q_low*100).toFixed(1)}%〜+${(cb.band.q_high*100).toFixed(1)}%）から計算しています。` : '';
   if(!s || s.method !== 'schedule' || !s.layers){
-    return `着地見込みは、経過分は実績どおり、残りの日は曜日・祝日区分ごとの過去平均（直近6か月・成約は獲得報告データのある7月以降）を足し込んだシミュレーションです。${s && s.fallback_reason ? `（成約は商談予定を使えなかったため旧方式：${escapeHtml(s.fallback_reason)}）` : ''}`;
+    return `着地見込みは、経過分は実績どおり、残りの日は曜日・祝日区分ごとの過去平均（直近6か月・成約は獲得報告データのある7月以降）を足し込んだシミュレーションです${todayTxt}。${s && s.fallback_reason ? `（成約は商談予定を使えなかったため曜日別ペースのみ：${escapeHtml(s.fallback_reason)}）` : ''}${bandTxt}`;
   }
   const l = s.layers, sc = l.schedule;
+  if(cb && cb.schedule_forecast != null){
+    return `成約の着地見込みは、<b>予定の積み上げ ${cb.schedule_forecast}件</b>（実績 ${l.actual}件 ＋ 今後${sc.days}日の商談予定 ${sc.booked}件 × 成約割合 ${(sc.rate*100).toFixed(1)}% ＝ ${Math.round(sc.value)}件 ＋ それ以降の${l.rest.days}日 ${Math.round(l.rest.value)}件）と <b>曜日別ペース ${cb.pace_forecast}件</b> の平均${todayTxt}です。予定の内訳は確定${sc.kakutei}・後確後${sc.kakugo}・仮予定${sc.kari}件。${bandTxt}${base}`;
+  }
   return `成約の着地見込みは <b>実績 ${l.actual}件 ＋ 今後${sc.days}日の商談予定 ${sc.booked}件 × 成約割合 ${(sc.rate*100).toFixed(1)}% ＝ ${Math.round(sc.value)}件 ＋ それ以降の${l.rest.days}日 ${Math.round(l.rest.value)}件</b> の積み上げです。予定の内訳は確定${sc.kakutei}・後確後${sc.kakugo}・仮予定${sc.kari}件。幅は成約割合のぶれ（${(sc.rate_low*100).toFixed(1)}〜${(sc.rate_high*100).toFixed(1)}%）と直近3か月の水準の差から計算しています。比較用の旧方式の見込みは${s.legacy_forecast}件です。${base}`;
 }
 function renderOverallLanding(){
@@ -3043,7 +3049,7 @@ function renderExecForecast(){
       return `<div class="tile"><div class="label">${escapeHtml(label)} 着地予測</div><div class="value">—</div>` +
         `<div class="sub">${escapeHtml((m && m.reason) || 'データ未取得')}</div></div>`;
     }
-    const fmt = v => t.fmt ? t.fmt(v) : v.toLocaleString('ja-JP');
+    const fmt = v => (v === null || v === undefined) ? '—' : (t.fmt ? t.fmt(v) : v.toLocaleString('ja-JP'));
     const target = t.target();
     const hasTarget = target!==null && target!==undefined;
     const diff = hasTarget ? m.forecast - target : null;
