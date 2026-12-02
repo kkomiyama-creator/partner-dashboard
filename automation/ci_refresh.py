@@ -138,7 +138,8 @@ def main():
     # スポット台帳(2026-10-18追加): 当月分をAPIで取得し、スポット作成数・対面率・稼働人員数(スポット作成)に使う。
     # 失敗してもダッシュボード更新は止めない(その場合は従来通りスポット系が空欄になるだけ)。
     spot_csv = os.path.join(DATA_DIR, "spot_merged.csv")
-    month_start = today.replace(day=1)
+    # 2026-12-02: 先月分の対面率・スポット作成数も月次ピッカーで見られるよう、前月初から取得する。
+    month_start = start
     try:
         print("--- build_spots_api.py ---")
         run(["python3", os.path.join(AUTOMATION_DIR, "build_spots_api.py"),
