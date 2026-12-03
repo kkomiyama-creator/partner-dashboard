@@ -114,6 +114,19 @@ def fetch_reports(client, start, end):
     return out
 
 
+# 2026-12-03 九州試行でクローザー書式が「…【4原則サンプル】」になったため、本番の書式名と同じ扱いにする（一時対応）。
+# 説明会グループのテスト送信は含めない。全エリアが本番名に揃ったらこの読み替えは削除してよい。
+TRIAL_SUFFIX = "【4原則サンプル】"
+BRIEFING_GROUP_ID = "6daa7221ef7aae2e66b88d80c2d7a9b4"  # cyzenユーザー説明会
+
+
+def def_name(rep):
+    n = rep.get("report_definition_name") or ""
+    if n.endswith(TRIAL_SUFFIX) and rep.get("group_id") != BRIEFING_GROUP_ID:
+        return n[:-len(TRIAL_SUFFIX)]
+    return n
+
+
 def item(rep, name):
     for i in rep.get("report_items") or []:
         if i.get("item_name") == name:
@@ -169,7 +182,7 @@ def main():
     closing_reports = []
     results_by_spot = collections.defaultdict(list)
     for r in reports:
-        name = r.get("report_definition_name")
+        name = def_name(r)
         sid = r.get("spot_id")
         if name == REQ_DEF:
             p = digits(item(r, "電話番号"))
@@ -182,7 +195,8 @@ def main():
             closing_reports.append({"sid": sid, "at": jst(r["created_at"]).date(),
                                     "customer": str(cust or "").strip(),
                                     "apo": cn(str(item(r, "アポインター氏名") or "")),
-                                    "closer": cn(str(item(r, "クローザー氏名") or ""))})
+                                    "closer": cn(str(item(r, "クローザー氏名")
+                                                  or (role_map.get(r.get("user_id")) or {}).get("name") or ""))})
 
     scheds = fetch_schedules(client, (since - datetime.timedelta(days=5)).isoformat(),
                              (today + datetime.timedelta(days=30)).isoformat())[0]
@@ -193,7 +207,7 @@ def main():
         if sid and cat in SCHED_PRIORITY and "テスト" not in (s.get("title") or ""):
             sched_by_spot[sid].append(s)
             for rep in ((s.get("schedule_actual") or {}).get("schedule_reports") or []):
-                k = RESULT_KIND.get(rep.get("report_definition_name"))
+                k = RESULT_KIND.get(def_name(rep))
                 if k:
                     results_by_spot[sid].append((jst(s["start_date"]).date(), k, rep.get("user_id")))
 

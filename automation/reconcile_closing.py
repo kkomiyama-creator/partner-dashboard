@@ -54,17 +54,35 @@ def jst(created_at):
     return datetime.datetime.fromisoformat(created_at[:19]) + datetime.timedelta(hours=9)
 
 
+# 2026-12-03 九州試行でクローザー書式が「…【4原則サンプル】」になったため、本番の書式名と同じ扱いにする（一時対応）。
+# 説明会グループのテスト送信は含めない。全エリアが本番名に揃ったらこの読み替えは削除してよい。
+TRIAL_SUFFIX = "【4原則サンプル】"
+BRIEFING_GROUP_ID = "6daa7221ef7aae2e66b88d80c2d7a9b4"  # cyzenユーザー説明会
+
+
+def def_name(rep):
+    n = rep.get("report_definition_name") or ""
+    if n.endswith(TRIAL_SUFFIX) and rep.get("group_id") != BRIEFING_GROUP_ID:
+        return n[:-len(TRIAL_SUFFIX)]
+    return n
+
+
 def fetch_cyzen_closings(start, end):
-    from cyzen_api_client import CyzenAPIClient
+    from cyzen_api_client import CyzenAPIClient, build_role_map
     from build_attendance_api import fetch_reports_page
     client = CyzenAPIClient()
-    out, d = [], start
+    out, d, role_map = [], start, None
     while d <= end:
         d2 = min(d + datetime.timedelta(days=6), end)
         for r in fetch_reports_page(client, f"{d}T00:00:00", f"{d2}T23:59:59"):
-            if r.get("report_definition_name") != DEF_NAME:
+            if def_name(r) != DEF_NAME:
                 continue
             it = {i["item_name"]: i["item_value"] for i in r["report_items"]}
+            # サンプル書式には担当者の氏名欄が無いので、クローザーは報告の提出者から補う
+            if "クローザー氏名" not in it:
+                role_map = role_map or build_role_map(client)[0]
+                it["クローザー氏名"] = (role_map.get(r.get("user_id")) or {}).get("name") or ""
+                it.setdefault("アポインター氏名", "書式に項目なし")
             out.append({
                 "report_id": r["report_id"],
                 "at": jst(r["created_at"]),
