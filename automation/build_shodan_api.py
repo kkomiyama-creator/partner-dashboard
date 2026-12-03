@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cyzen_api_client import (  # noqa: E402
     CyzenAPIClient, CyzenAPIError, build_role_map, ROLE_CLOSER,
 )
+from test_records import is_test_title  # noqa: E402
 
 # 商談として数える予定カテゴリ（休み・キャンセル・その他は除外）
 SHODAN_CATS = {"仮予定", "後確後（事務確認OK）", "確定"}
@@ -130,7 +131,7 @@ def build(start, end, today=None):
         seen.add(sid)
 
         cat = (s.get("schedule_category") or {}).get("schedule_category_name")
-        if cat not in SHODAN_CATS:
+        if cat not in SHODAN_CATS or is_test_title(s.get("title")):  # テスト送信の予定は数えない
             continue
         raw = (s.get("start_date") or "")
         if not raw:

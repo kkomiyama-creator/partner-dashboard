@@ -24,6 +24,7 @@ import csv
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cyzen_api_client import CyzenAPIClient, build_role_map  # noqa: E402
+from test_records import is_test_title  # noqa: E402
 
 CHUNK_DAYS = 7
 
@@ -77,6 +78,8 @@ def build(start, end):
         if sid in seen:
             continue
         seen.add(sid)
+        if is_test_title(s.get("spot_name")):  # テスト用スポットは数えない
+            continue
 
         creator = role_map.get(s.get("create_user_id"), {})
         area_values = {c: "" for c in AREA_COLS}

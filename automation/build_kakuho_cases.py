@@ -32,6 +32,7 @@ from cyzen_api_client import CyzenAPIClient, build_role_map  # noqa: E402
 from build_shodan_api import fetch_schedules  # noqa: E402
 from company_resolver import canon_name  # noqa: E402
 import csv  # noqa: E402
+from test_records import is_test_customer  # noqa: E402
 
 KINTONE_BASE = "https://fit-founder.cybozu.com/k/v1"
 APP_ID = 406
@@ -76,7 +77,7 @@ def fetch_kintone_done(since):
     token = os.environ.get("KINTONE_406_API_TOKEN")
     if not token:
         raise SystemExit("KINTONE_406_API_TOKEN が未設定です")
-    fields = ["獲得日", "電話番号", "キャンセル有無", "アポインター", "会社名"]
+    fields = ["獲得日", "電話番号", "キャンセル有無", "アポインター", "会社名", "お客様名"]  # お客様名はテスト判定にだけ使う
     recs, offset = [], 0
     while True:
         query = f'獲得日 >= "{since}" and 後確結果 in ("完了") order by $id asc limit 500 offset {offset}'
@@ -85,7 +86,7 @@ def fetch_kintone_done(since):
                                      headers={"X-Cybozu-API-Token": token})
         with urllib.request.urlopen(req, timeout=60) as r:
             chunk = json.load(r)["records"]
-        recs.extend(chunk)
+        recs.extend(x for x in chunk if not is_test_customer((x.get("お客様名") or {}).get("value")))
         if len(chunk) < 500:
             return recs
         offset += 500

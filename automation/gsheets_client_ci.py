@@ -13,6 +13,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+from test_records import drop_test_rows  # noqa: E402
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
@@ -73,6 +74,7 @@ def fetch_sheet_rows(service, spreadsheet_id, gid=None, title=None):
 
 def fetch_sheet_as_csv(service, spreadsheet_id, out_path, gid=None, title=None):
     rows = fetch_sheet_rows(service, spreadsheet_id, gid=gid, title=title)
+    rows = drop_test_rows(rows)  # テスト送信は集計に入れない
     max_cols = max((len(r) for r in rows), default=0)
     buf = io.StringIO()
     w = csv.writer(buf)
