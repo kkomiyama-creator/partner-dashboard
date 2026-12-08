@@ -1,0 +1,825 @@
+{
+ "month": "2026/12",
+ "companies": {
+  "株式会社ASG": {
+   "answered_at": "2026-12-04T13:41:54+09:00",
+   "members": [
+    {
+     "id": "a0741",
+     "name": "伊井大陽",
+     "role": "apo",
+     "apo": 25,
+     "apo_seiyaku": 10,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1020",
+     "name": "中島佑悟",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0055",
+     "name": "大原颯太",
+     "role": "closer",
+     "apo": 30,
+     "apo_seiyaku": 10,
+     "clo_seiyaku": 0
+    },
+    {
+     "id": "a0095",
+     "name": "濵田裕大",
+     "role": "closer",
+     "apo": 28,
+     "apo_seiyaku": 7,
+     "clo_seiyaku": 3
+    },
+    {
+     "id": "a0156",
+     "name": "尾関鎮",
+     "role": "closer",
+     "apo": 26,
+     "apo_seiyaku": 10,
+     "clo_seiyaku": 0
+    }
+   ]
+  },
+  "Ambitious株式会社": {
+   "answered_at": "2026-12-05T20:52:28+09:00",
+   "members": [
+    {
+     "id": "a0062",
+     "name": "三好雄太",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0065",
+     "name": "上田洋平",
+     "role": "apo",
+     "apo": 30,
+     "apo_seiyaku": 7,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0429",
+     "name": "中川魁人",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 7,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0539",
+     "name": "伴瑛志郎",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0668",
+     "name": "若山峻護",
+     "role": "apo",
+     "apo": 30,
+     "apo_seiyaku": 7,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0706",
+     "name": "山下翔平",
+     "role": "apo",
+     "apo": 30,
+     "apo_seiyaku": 10,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0707",
+     "name": "樋田蒼生",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0713",
+     "name": "末吉剛大",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0808",
+     "name": "春日柚樹也",
+     "role": "apo",
+     "apo": 25,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0968",
+     "name": "大橋飛翔",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0982",
+     "name": "小林巧",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1002",
+     "name": "佐藤圭将",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1006",
+     "name": "谷壮真",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1025",
+     "name": "木川崇哉",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1026",
+     "name": "福井蓮大",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1031",
+     "name": "鹿島大慧",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1032",
+     "name": "白谷美樹",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1034",
+     "name": "沖田早紀",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0025",
+     "name": "小林祐真",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 10
+    },
+    {
+     "id": "a0096",
+     "name": "井上務",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 10
+    },
+    {
+     "id": "a0105",
+     "name": "御船正己",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 10
+    },
+    {
+     "id": "a0124",
+     "name": "星崎政和",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 15
+    },
+    {
+     "id": "a0428",
+     "name": "久保海飛",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": 20
+    },
+    {
+     "id": "a0440",
+     "name": "池田康彦",
+     "role": "closer",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": 0
+    },
+    {
+     "id": "a0809",
+     "name": "一ノ瀬文哉",
+     "role": "closer",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": 15
+    }
+   ]
+  },
+  "株式会社Next Place": {
+   "answered_at": "2026-12-04T13:18:52+09:00",
+   "members": [
+    {
+     "id": "a0881",
+     "name": "曽我部千稜",
+     "role": "closer",
+     "apo": 5,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": 2
+    }
+   ]
+  },
+  "HY株式会社": {
+   "answered_at": "2026-12-04T15:09:01+09:00",
+   "members": [
+    {
+     "id": "a0754",
+     "name": "門脇駆",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0787",
+     "name": "原口慎太郎",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0886",
+     "name": "由地光輝",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0896",
+     "name": "甲斐勇利",
+     "role": "apo",
+     "apo": 3,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0934",
+     "name": "佐野允秋",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0957",
+     "name": "鈴木崇",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0974",
+     "name": "中野皓雅",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0994",
+     "name": "龍崎響",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1019",
+     "name": "木村一葵",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1030",
+     "name": "湊屋拓弥",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0104",
+     "name": "山口裕馬",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": 5
+    },
+    {
+     "id": "a0358",
+     "name": "杉山大樹",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 4,
+     "clo_seiyaku": 2
+    },
+    {
+     "id": "a0384",
+     "name": "井本優良",
+     "role": "closer",
+     "apo": 20,
+     "apo_seiyaku": 6,
+     "clo_seiyaku": 3
+    },
+    {
+     "id": "a0545",
+     "name": "伊藤圭佑",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": 2
+    },
+    {
+     "id": "a0562",
+     "name": "一木亮太",
+     "role": "closer",
+     "apo": 3,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": 5
+    },
+    {
+     "id": "a0684",
+     "name": "篠優",
+     "role": "closer",
+     "apo": 5,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": 8
+    },
+    {
+     "id": "a0884",
+     "name": "佐々木蓮",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": 2
+    }
+   ]
+  },
+  "株式会社テクノホーム": {
+   "answered_at": "2026-12-05T20:45:31+09:00",
+   "members": []
+  },
+  "株式会社JINNOVA": {
+   "answered_at": "2026-12-04T13:30:14+09:00",
+   "members": [
+    {
+     "id": "a0672",
+     "name": "長谷川拓耶",
+     "role": "apo",
+     "apo": 6,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0899",
+     "name": "大谷勇斗",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0941",
+     "name": "落水田匡平",
+     "role": "apo",
+     "apo": 6,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1036",
+     "name": "柳田朱莉",
+     "role": "apo",
+     "apo": 3,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0492",
+     "name": "栗山裕仁",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 15
+    },
+    {
+     "id": "a0552",
+     "name": "中島将暢",
+     "role": "closer",
+     "apo": 2,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": 2
+    }
+   ]
+  },
+  "一興商事株式会社": {
+   "answered_at": "2026-12-04T13:28:42+09:00",
+   "members": [
+    {
+     "id": "a0776",
+     "name": "五十嵐聖",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 4,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0970",
+     "name": "野口英貴",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 4,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0993",
+     "name": "奥村亮介",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1012",
+     "name": "池田誠治",
+     "role": "apo",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1035",
+     "name": "平田慶",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0658",
+     "name": "高橋崇大",
+     "role": "closer",
+     "apo": 10,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": 2
+    }
+   ]
+  },
+  "込山推進": {
+   "answered_at": "2026-12-06T21:36:16+09:00",
+   "members": [
+    {
+     "id": "a0973",
+     "name": "込山大貴",
+     "role": "apo",
+     "apo": 1,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1023",
+     "name": "南谷和加子",
+     "role": "apo",
+     "apo": 1,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": null,
+     "name": "高橋文香",
+     "role": "apo",
+     "apo": 1,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": null,
+     "name": "小池拓輝",
+     "role": "apo",
+     "apo": 1,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "株式会社UNIVA FIT": {
+   "answered_at": "2026-12-04T19:59:59+09:00",
+   "members": [
+    {
+     "id": "a0729",
+     "name": "安冨龍治",
+     "role": "apo",
+     "apo": 30,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0755",
+     "name": "後藤晃祐",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 4,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0897",
+     "name": "辻坂修太朗",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "株式会社LIVION partners": {
+   "answered_at": "2026-12-04T14:28:02+09:00",
+   "members": [
+    {
+     "id": "a0928",
+     "name": "大塚祝桜",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 8,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1004",
+     "name": "塚本静菜",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 8,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0634",
+     "name": "野中大生",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 15
+    },
+    {
+     "id": "a0635",
+     "name": "横田哲士",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 15
+    }
+   ]
+  },
+  "株式会社Corest home": {
+   "answered_at": "2026-12-06T22:30:37+09:00",
+   "members": [
+    {
+     "id": "a0865",
+     "name": "山城輝人",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0910",
+     "name": "山里泰聖",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0862",
+     "name": "伊木裕二",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 10
+    },
+    {
+     "id": "a0863",
+     "name": "嘉数龍磨",
+     "role": "closer",
+     "apo": 20,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": 2
+    }
+   ]
+  },
+  "株式会社STORIA": {
+   "answered_at": "2026-12-05T15:54:21+09:00",
+   "members": [
+    {
+     "id": "a0775",
+     "name": "小島克哉",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0892",
+     "name": "石橋優翔",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0763",
+     "name": "篠田直己",
+     "role": "closer",
+     "apo": 3,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": 3
+    },
+    {
+     "id": "a0774",
+     "name": "若井勇人",
+     "role": "closer",
+     "apo": 2,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": 2
+    },
+    {
+     "id": "a0956",
+     "name": "阿部隆之介",
+     "role": "closer",
+     "apo": 1,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": 1
+    }
+   ]
+  },
+  "株式会社TRIXIA": {
+   "answered_at": "2026-12-07T11:11:56+09:00",
+   "members": [
+    {
+     "id": "a0943",
+     "name": "武田功平",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0946",
+     "name": "森山貴成",
+     "role": "apo",
+     "apo": 10,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1001",
+     "name": "鈴木恭平",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1029",
+     "name": "阿部朝日",
+     "role": "apo",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "株式会社Wiz": {
+   "answered_at": "2026-12-04T13:18:28+09:00",
+   "members": [
+    {
+     "id": "a0679",
+     "name": "髙橋雄多",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "株式会社HEARTORA": {
+   "answered_at": "2026-12-04T14:09:11+09:00",
+   "members": [
+    {
+     "id": "a1000",
+     "name": "志間優志郎",
+     "role": "apo",
+     "apo": 20,
+     "apo_seiyaku": 7,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1022",
+     "name": "則次叡之",
+     "role": "apo",
+     "apo": 15,
+     "apo_seiyaku": 5,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "兼高推進": {
+   "answered_at": "2026-12-04T16:55:44+09:00",
+   "members": [
+    {
+     "id": "a1007",
+     "name": "大友勤之",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1013",
+     "name": "桑名龍輔",
+     "role": "apo",
+     "apo": 5,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0988",
+     "name": "兼高主税",
+     "role": "closer",
+     "apo": 12,
+     "apo_seiyaku": 8,
+     "clo_seiyaku": 5
+    }
+   ]
+  }
+ },
+ "unanswered": [
+  "株式会社LeadMore",
+  "株式会社guidance",
+  "株式会社ForMe works",
+  "株式会社日本建装",
+  "株式会社ベスティブロ",
+  "NEO",
+  "D-MAK株式会社",
+  "ティーダサポート株式会社",
+  "株式会社Fit Founder",
+  "株式会社K-growth",
+  "株式会社Zembet",
+  "株式会社NECT",
+  "有限会社イーティー",
+  "株式会社ALL CONNECT",
+  "井上推進",
+  "G.WORTH株式会社",
+  "アフターホーム株式会社",
+  "株式会社Birth47",
+  "合同会社HighLight"
+ ]
+}

@@ -1003,155 +1003,172 @@
   }
  },
  "_overall": {
-  "month": "2026/11",
+  "month": "2026/12",
   "seiyaku": 250,
-  "note": "11月は仮置き（全体目標は未確定のため10月と同じ250件を仮置き）。KPI計画値案（Googleスプレッドシート11月計画値案・2026-11-04） 2026-11-07: 11月アンケート回答済み10社（Ambitious・HY・ASG・一興商事・LIVION partners・Corest home・TRIXIA・UNIVA FIT・テクノホーム・Wiz）を本人提出値に差替（クロ成約0回答はクローザー無しとして空欄）。UNIVA FITは11/4（3名）と11/5（後藤さん1名）の2回答があり、全員分の11/4回答を採用（11/7 小宮山さん確認済み）。残り21社は計画値案のまま。 2026-11-11: 追加で3社（Next Place・ティーダサポート・ベスティブロ）の回答を本人提出値に差替（ティーダサポートはクロ成約0回答のためクローザー無しとして空欄）。ベスティブロの回答（アポ成約1・クロ成約15・アポ獲得50）も本人提出値のまま反映（アポ成約の提出値は実績2件を下回るが、11/11 小宮山さん指示）。残り18社は未回答で計画値案のまま。 稼働人員数の目標はアンケートの稼働予定者数。"
+  "note": "12月の全体目標は未確定のため250件を仮置き"
  },
  "株式会社ASG": {
-  "apo": 90,
-  "apo_seiyaku": 26,
-  "uriage": null,
-  "chinin": 4,
+  "apo": 95,
+  "apo_seiyaku": 27,
   "clo_seiyaku": 2,
+  "chinin": 5,
+  "uriage": null,
   "members": [
    "伊井大陽",
+   "中島佑悟",
    "大原颯太",
-   "尾関鎮",
-   "濵田裕大"
+   "濵田裕大",
+   "尾関鎮"
   ]
  },
  "Ambitious株式会社": {
-  "apo": 255,
+  "apo": 245,
   "apo_seiyaku": 60,
+  "clo_seiyaku": 80,
+  "chinin": 25,
   "uriage": null,
-  "chinin": 22,
-  "clo_seiyaku": 78,
   "members": [
-   "一ノ瀬文哉",
    "三好雄太",
    "上田洋平",
    "中川魁人",
-   "久保海飛",
-   "井上務",
    "伴瑛志郎",
-   "佐藤圭将",
+   "若山峻護",
+   "山下翔平",
+   "樋田蒼生",
+   "末吉剛大",
+   "春日柚樹也",
    "大橋飛翔",
    "小林巧",
+   "佐藤圭将",
+   "谷壮真",
+   "木川崇哉",
+   "福井蓮大",
+   "鹿島大慧",
+   "白谷美樹",
+   "沖田早紀",
    "小林祐真",
-   "山下翔平",
+   "井上務",
    "御船正己",
    "星崎政和",
-   "春日柚樹也",
-   "末吉剛大",
-   "樋田蒼生",
+   "久保海飛",
    "池田康彦",
-   "石井勝己",
-   "福田拓未",
-   "若山峻護",
-   "谷壮真"
+   "一ノ瀬文哉"
   ]
  },
  "株式会社Next Place": {
-  "apo": 10,
-  "apo_seiyaku": 4,
+  "apo": 8,
+  "apo_seiyaku": 2,
+  "clo_seiyaku": 2,
+  "chinin": 1,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": 1,
   "members": [
    "曽我部千稜"
   ]
  },
  "HY株式会社": {
-  "apo": 70,
+  "apo": 80,
   "apo_seiyaku": 30,
-  "uriage": null,
-  "chinin": 17,
   "clo_seiyaku": 33,
+  "chinin": 17,
+  "uriage": null,
   "members": [
-   "一木亮太",
-   "中野皓雅",
-   "井本優良",
-   "伊藤圭佑",
-   "佐々木蓮",
-   "佐野允秋",
+   "門脇駆",
    "原口慎太郎",
-   "尾方直樹",
-   "山口裕馬",
-   "木村一葵",
-   "杉山大樹",
-   "楢岡大樹",
    "由地光輝",
    "甲斐勇利",
-   "篠優",
+   "佐野允秋",
    "鈴木崇",
-   "門脇駆"
+   "中野皓雅",
+   "龍崎響",
+   "木村一葵",
+   "湊屋拓弥",
+   "山口裕馬",
+   "杉山大樹",
+   "井本優良",
+   "伊藤圭佑",
+   "一木亮太",
+   "篠優",
+   "佐々木蓮"
   ]
  },
  "株式会社LeadMore": {
-  "apo": 58,
-  "apo_seiyaku": 7,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 12
+  "uriage": null
  },
  "株式会社テクノホーム": {
-  "apo": 30,
+  "apo": 60,
   "apo_seiyaku": 10,
-  "uriage": null,
-  "chinin": 2,
   "clo_seiyaku": null,
-  "members": [
-   "岡元莉輝",
-   "鈴木琉斗"
-  ]
+  "chinin": null,
+  "uriage": null,
+  "members": []
  },
  "株式会社guidance": {
-  "apo": 45,
-  "apo_seiyaku": 6,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 3
+  "uriage": null
  },
  "株式会社JINNOVA": {
-  "apo": 22,
-  "apo_seiyaku": 7,
+  "apo": 20,
+  "apo_seiyaku": 9,
+  "clo_seiyaku": 15,
+  "chinin": 6,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": 19
+  "members": [
+   "長谷川拓耶",
+   "大谷勇斗",
+   "落水田匡平",
+   "柳田朱莉",
+   "栗山裕仁",
+   "中島将暢"
+  ]
  },
  "一興商事株式会社": {
-  "apo": 70,
-  "apo_seiyaku": 18,
+  "apo": 60,
+  "apo_seiyaku": 15,
+  "clo_seiyaku": 3,
+  "chinin": 6,
   "uriage": null,
-  "chinin": 4,
-  "clo_seiyaku": 2,
   "members": [
    "五十嵐聖",
-   "奥村亮介",
    "野口英貴",
+   "奥村亮介",
+   "池田誠治",
+   "平田慶",
    "高橋崇大"
   ]
  },
  "株式会社ForMe works": {
-  "apo": 41,
-  "apo_seiyaku": 7,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 7
+  "uriage": null
  },
  "込山推進": {
-  "apo": 9,
-  "apo_seiyaku": 3,
+  "apo": 4,
+  "apo_seiyaku": 4,
+  "clo_seiyaku": null,
+  "chinin": 4,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": null
+  "members": [
+   "込山大貴",
+   "南谷和加子",
+   "高橋文香",
+   "小池拓輝"
+  ]
  },
  "株式会社UNIVA FIT": {
   "apo": 70,
-  "apo_seiyaku": 15,
-  "uriage": null,
-  "chinin": 3,
+  "apo_seiyaku": 12,
   "clo_seiyaku": null,
+  "chinin": 3,
+  "uriage": null,
   "members": [
    "安冨龍治",
    "後藤晃祐",
@@ -1159,187 +1176,201 @@
   ]
  },
  "株式会社日本建装": {
-  "apo": 6,
-  "apo_seiyaku": 1,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社LIVION partners": {
-  "apo": 80,
-  "apo_seiyaku": 15,
-  "uriage": null,
+  "apo": 40,
+  "apo_seiyaku": 16,
+  "clo_seiyaku": 30,
   "chinin": 4,
-  "clo_seiyaku": 40,
+  "uriage": null,
   "members": [
-   "塚本静菜",
    "大塚祝桜",
-   "横田哲士",
-   "野中大生"
+   "塚本静菜",
+   "野中大生",
+   "横田哲士"
   ]
  },
  "株式会社ベスティブロ": {
-  "apo": 50,
-  "apo_seiyaku": 1,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 15,
-  "members": [
-   "伊藤樹優",
-   "吉田悠太",
-   "白方誠人"
-  ]
+  "uriage": null
  },
  "NEO": {
-  "apo": 30,
-  "apo_seiyaku": 2,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社Corest home": {
-  "apo": 24,
-  "apo_seiyaku": 6,
-  "uriage": null,
+  "apo": 40,
+  "apo_seiyaku": 10,
+  "clo_seiyaku": 10,
   "chinin": 4,
-  "clo_seiyaku": 9,
+  "uriage": null,
   "members": [
-   "伊木裕二",
-   "嘉数龍磨",
    "山城輝人",
-   "山里泰聖"
+   "山里泰聖",
+   "伊木裕二",
+   "嘉数龍磨"
   ]
  },
  "D-MAK株式会社": {
-  "apo": 14,
-  "apo_seiyaku": 2,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 2
+  "uriage": null
  },
  "株式会社STORIA": {
-  "apo": 13,
+  "apo": 10,
   "apo_seiyaku": 5,
+  "clo_seiyaku": 10,
+  "chinin": 5,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": 8
+  "members": [
+   "小島克哉",
+   "石橋優翔",
+   "篠田直己",
+   "若井勇人",
+   "阿部隆之介"
+  ]
  },
  "株式会社TRIXIA": {
-  "apo": 18,
-  "apo_seiyaku": 7,
+  "apo": 25,
+  "apo_seiyaku": 3,
+  "clo_seiyaku": null,
+  "chinin": 4,
   "uriage": null,
-  "chinin": 5,
-  "clo_seiyaku": 2,
   "members": [
-   "ボンドアレキサンダー龍",
-   "森山貴成",
    "武田功平",
+   "森山貴成",
    "鈴木恭平",
-   "佐藤大輔"
+   "阿部朝日"
   ]
  },
  "株式会社Wiz": {
   "apo": 15,
-  "apo_seiyaku": 4,
-  "uriage": null,
-  "chinin": 1,
+  "apo_seiyaku": 3,
   "clo_seiyaku": null,
+  "chinin": 1,
+  "uriage": null,
   "members": [
    "髙橋雄多"
   ]
  },
  "ティーダサポート株式会社": {
-  "apo": 20,
-  "apo_seiyaku": 3,
-  "uriage": null,
-  "chinin": null,
+  "apo": null,
+  "apo_seiyaku": null,
   "clo_seiyaku": null,
-  "members": [
-   "大城翔太"
-  ]
+  "chinin": null,
+  "uriage": null
  },
  "株式会社Fit Founder": {
-  "apo": 176,
-  "apo_seiyaku": 35,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": 35
+  "uriage": null
  },
  "株式会社K-growth": {
-  "apo": 8,
-  "apo_seiyaku": 2,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社Zembet": {
-  "apo": 5,
-  "apo_seiyaku": 1,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社HEARTORA": {
-  "apo": 5,
-  "apo_seiyaku": 1,
+  "apo": 35,
+  "apo_seiyaku": 12,
+  "clo_seiyaku": null,
+  "chinin": 2,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": null
+  "members": [
+   "志間優志郎",
+   "則次叡之"
+  ]
  },
  "兼高推進": {
-  "apo": 5,
-  "apo_seiyaku": 1,
+  "apo": 22,
+  "apo_seiyaku": 12,
+  "clo_seiyaku": 7,
+  "chinin": 3,
   "uriage": null,
-  "chinin": null,
-  "clo_seiyaku": null
+  "members": [
+   "大友勤之",
+   "桑名龍輔",
+   "兼高主税"
+  ]
  },
  "株式会社NECT": {
-  "apo": 5,
-  "apo_seiyaku": 1,
-  "uriage": null,
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "有限会社イーティー": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社ALL CONNECT": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "井上推進": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "G.WORTH株式会社": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "アフターホーム株式会社": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
  },
  "株式会社Birth47": {
   "apo": null,
   "apo_seiyaku": null,
-  "uriage": null,
+  "clo_seiyaku": null,
   "chinin": null,
-  "clo_seiyaku": null
+  "uriage": null
+ },
+ "合同会社HighLight": {
+  "apo": null,
+  "apo_seiyaku": null,
+  "clo_seiyaku": null,
+  "chinin": null,
+  "uriage": null
  }
 }

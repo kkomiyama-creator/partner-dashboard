@@ -269,6 +269,7 @@ tbody tr.houjin-due-soon:hover{background:var(--warn-bg);}
   border:1px solid var(--border); background:var(--white); color:var(--text); cursor:pointer;
 }
 .attfilter-bar{display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12px; color:var(--text-sub);}
+#personalCompanyFilter{min-width:0; max-width:100%;}
 .reason-text{font-size:10.5px; color:var(--text-sub); margin-top:3px; max-width:230px; white-space:normal; line-height:1.4;}
 .day-picker{
   font-family:inherit; font-size:12.5px; padding:6px 10px; border-radius:999px;
@@ -523,6 +524,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <div class="tab" data-panel="p-apo"><span class="tab-ico">📇</span><span class="tab-txt">アポインター</span></div>
       <div class="tab" data-panel="p-soutiku"><span class="tab-ico">🔋</span><span class="tab-txt">創蓄アポインター</span></div>
       <div class="tab" data-panel="p-closer"><span class="tab-ico">🤝</span><span class="tab-txt">クローザー</span></div>
+      <div class="tab" data-panel="p-personal"><span class="tab-ico">🎯</span><span class="tab-txt">個人KPI</span></div>
       <div class="tab" data-panel="p-naihan"><span class="tab-ico">🎯</span><span class="tab-txt">直販メンバー</span></div>
       <div class="tab" data-panel="p-topics"><span class="tab-ico">💬</span><span class="tab-txt">トピックス/現況(Slack)</span></div>
       <div class="tab" data-panel="p-outreach"><span class="tab-ico">🔭</span><span class="tab-txt">開拓先パートナー</span></div>
@@ -658,6 +660,19 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <input type="text" class="attfilter" id="tableSearchCloser" placeholder="氏名・会社名で絞り込み…" style="margin-left:12px; min-width:200px;"></div>
     <div class="card"><div class="tablewrap"><table id="t-closer"></table></div></div>
     <div class="note" style="margin-top:10px;">名前をクリックすると、その担当者の日別実績を表示します。クローザー個人の「アポ数」はデータ上追跡していない（アポはアポインター側の実績としてのみ集計）ため、このタブに「アポ→成約率」列はありません。</div>
+  </div>
+  <div id="p-personal" class="panel">
+    <div id="personalKpiNote" class="note" style="margin-bottom:10px;" role="status"></div>
+    <div id="personalKpiContent" hidden>
+      <label class="attfilter-bar">会社
+        <select class="attfilter" id="personalCompanyFilter"><option value="">すべての会社</option></select>
+      </label>
+      <div class="table-caption" id="personalSummaryLabel">会社別サマリー（実績 / 会社目標 / 個人目標合計）</div>
+      <div class="card"><div class="tablewrap" tabindex="0" role="region" aria-labelledby="personalSummaryLabel"><table id="t-personal-summary"></table></div></div>
+      <div class="table-caption" id="personalMembersLabel">個人別（実績 / 目標 / 進捗率）</div>
+      <div class="card"><div class="tablewrap" tabindex="0" role="region" aria-labelledby="personalMembersLabel"><table id="t-personal"></table></div></div>
+      <div id="personalKpiEmpty" class="note" style="margin-top:10px;" role="status"></div>
+    </div>
   </div>
   <div id="p-naihan" class="panel">
     <div class="note" style="margin-bottom:14px;">直販メンバー（株式会社Fit Founder）に絞った実績です。表示期間（日次/週次/月次）は画面上部のピッカーと連動します。会社の特定は他のタブと同じ会社名解決ロジック（Cyzenユーザーマスタ等）によるため、固定の名簿は使っていません（メンバーの入退社があっても自動で追従します）。</div>
@@ -1056,7 +1071,12 @@ function tenureCell(name){
 const COMPANY_TARGETS_DEFAULT = __COMPANY_TARGETS_JSON__;
 const COMPANY_TARGETS_LOCK = __COMPANY_TARGETS_LOCK__;
 const COMPANY_TARGETS_BY_MONTH = __COMPANY_TARGETS_BY_MONTH__;
-const COMPANY_TARGETS_STORAGE_KEY = 'partnerDashboardCompanyTargets_v1';
+const OVERALL_TARGETS = __OVERALL_TARGETS__;
+const PERSONAL_TARGETS = __PERSONAL_TARGETS_JSON__;
+// 端末に保存された目標は、フォーム集計の対象月が切り替わったら持ち越さない。
+const COMPANY_TARGETS_STORAGE_KEY = OVERALL_TARGETS.month
+  ? 'partnerDashboardCompanyTargets_v1_' + OVERALL_TARGETS.month
+  : 'partnerDashboardCompanyTargets_v1';
 function loadCompanyTargets(){
   let t = null;
   // ロック中は端末ごとの保存値を無視し、登録済みの目標(DEFAULT)だけを使う
@@ -1083,7 +1103,6 @@ function companyTargetFor(company){
   return (m && m[company]) || {};
 }
 
-const OVERALL_TARGETS = __OVERALL_TARGETS__;
 // 目標比に使う実績: 日次は選んだ日時点の月累計、期間指定は期間実績（どちらも月目標に対する割合）、月次は月累計
 function achActual(company, key, fallbackRow){
   const ba = basisCompanyActual(company);
@@ -1955,6 +1974,90 @@ function renderTable(tableId, columns, rows, opts={}){
   draw();
 }
 
+function renderPersonalKpi(){
+  const note = document.getElementById('personalKpiNote');
+  const content = document.getElementById('personalKpiContent');
+  const {month, companies = {}, unanswered = []} = PERSONAL_TARGETS;
+  content.hidden = !month;
+  if(!month){
+    note.textContent = '個人KPIの目標データは未設定です。';
+    return;
+  }
+
+  // 上部の期間ピッカーと独立して、データ更新日時点の月累計で比較する。
+  const actual = PERIODS.month;
+  const actualMonth = actual?.end?.slice(0, 7);
+  const canCompare = actual?.start?.slice(0, 7) === month && actualMonth === month;
+  const std = canCompare ? standardProgressFor(month, actual.end) : null;
+  const pct = v => (100 * v).toFixed(1) + '%';
+  note.textContent = canCompare
+    ? `${month}の月累計（${actual.end}時点）　標準進捗率 ${pct(std)}（月・火休み）`
+    : `目標月（${month}）と実績月（${actualMonth || 'データなし'}）が異なるため、実績と進捗率は表示できません。`;
+
+  const filter = document.getElementById('personalCompanyFilter');
+  const names = [...new Set([...Object.keys(companies), ...unanswered])].sort((a,b)=>a.localeCompare(b,'ja'));
+  if(filter.options.length === 1){
+    filter.insertAdjacentHTML('beforeend', names.map(name =>
+      `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+    ).join(''));
+  }
+  const shown = filter.value ? [filter.value] : names;
+  const companyTargets = OVERALL_TARGETS.month === month || !OVERALL_TARGETS.month
+    ? COMPANY_TARGETS_DEFAULT : (COMPANY_TARGETS_BY_MONTH[month] || {});
+  const companyActuals = new Map((canCompare ? actual.companies : []).map(c => [c.company, c]));
+  const apoActuals = new Map((canCompare ? actual.apo_ranking : []).map(r => [normNameJs(r[1]), r]));
+  const closerActuals = new Map((canCompare ? actual.closer_ranking : []).map(r => [normNameJs(r[1]), r]));
+  const metrics = [
+    {label:'アポ獲得', key:'apo', actualKey:'apo_kakutoku'},
+    {label:'アポ成約', key:'apo_seiyaku', actualKey:'apo_seiyaku'},
+    {label:'クロ成約', key:'clo_seiyaku', actualKey:'clo_seiyaku'},
+  ];
+  const companyCol = {label:'会社', fmt:escapeHtml};
+  const display = v => v ?? 'ー';
+  const summaryRows = [];
+  const memberRows = [];
+  for(const company of shown){
+    const entry = companies[company];
+    const members = entry?.members || [];
+    const companyGoal = companyTargets[company];
+    const companyActual = companyActuals.get(company);
+    const totals = metrics.map(({key, actualKey}) => {
+      const values = members.map(m => m[key]).filter(v => v != null);
+      const total = values.length ? values.reduce((sum, v) => sum + v, 0) : null;
+      return [canCompare ? companyActual?.[actualKey] ?? 0 : null, companyGoal?.[key], total].map(display).join(' / ');
+    });
+    summaryRows.push([company, entry ? '回答あり' : '未回答', ...totals]);
+
+    for(const member of members){
+      const name = normNameJs(member.name);
+      const apo = apoActuals.get(name);
+      const closer = closerActuals.get(name);
+      // apo_ranking: [順位, 氏名, 会社, アポ成約, アポ獲得]、closer_ranking の r[3] はクロ成約。
+      const counts = canCompare ? [apo?.[4] ?? 0, apo?.[3] ?? 0, closer?.[3] ?? 0] : [null, null, null];
+      const goals = metrics.map(({key}) => member[key]);
+      // -1 は目標なし・月不一致の行を進捗順で末尾に置くための並び替え用の値。
+      const ratios = goals.map((goal, i) => canCompare && goal > 0 ? counts[i] / goal : -1);
+      const eligible = ratios.filter(r => r >= 0);
+      const lowest = eligible.length ? Math.min(...eligible) : -1;
+      memberRows.push([company, member.name, member.role === 'closer' ? 'クローザー' : 'アポインター',
+        ...ratios, lowest, {counts, goals}]);
+    }
+  }
+
+  renderTable('t-personal-summary', [companyCol, {label:'回答状況'}, ...metrics], summaryRows);
+  const memberCols = metrics.map(({label}, i) => ({
+    label, fmt:(ratio, row) => {
+      const {counts, goals} = row.at(-1);
+      return [display(counts[i]), display(goals[i]), ratio >= 0 ? pct(ratio) : 'ー'].join(' / ');
+    },
+  }));
+  const columns = [companyCol, {label:'氏名', fmt:escapeHtml}, {label:'役割'}, ...memberCols,
+    {label:'信号', fmt:ratio => ratio < 0 ? 'ー' : signalPill(signalFor(ratio, 1, std), `最低進捗率 ${pct(ratio)}`)},
+  ];
+  renderTable('t-personal', columns, memberRows, {defaultSort:columns.length - 1});
+  document.getElementById('personalKpiEmpty').textContent = memberRows.length ? '' : '個人目標の回答がありません。';
+}
+
 function currentTableExport(panelId){
   const table = document.querySelector('#' + panelId + ' table');
   if(!table) return null;
@@ -2710,7 +2813,7 @@ function renderKawakamiWeeklyCard(){
   el.innerHTML = `<div class="note"><b>${escapeHtml(w.label)} 川上さん日報からの抽出サマリー</b><div style="margin-top:6px;">${cards}</div></div>`;
 }
 
-const TAB_LABELS = {'p-company':'企業別ランキング','p-apo':'アポインターランキング','p-soutiku':'創蓄アポインターランキング','p-closer':'クローザーランキング','p-naihan':'直販メンバー','p-topics':'Slackトピックス','p-outreach':'開拓先パートナー','p-route':'行動分析','p-trend':'傾向分析','p-decline':'下落メンバー','p-exec':'責任者会議','p-tsuji':'辻さん向け週次','p-camp':'合宿効果','p-terakoya':'寺子屋参加者','p-newstarter':'新規・増員者'};
+const TAB_LABELS = {'p-company':'企業別ランキング','p-apo':'アポインターランキング','p-soutiku':'創蓄アポインターランキング','p-closer':'クローザーランキング','p-personal':'個人KPI','p-naihan':'直販メンバー','p-topics':'Slackトピックス','p-outreach':'開拓先パートナー','p-route':'行動分析','p-trend':'傾向分析','p-decline':'下落メンバー','p-exec':'責任者会議','p-tsuji':'辻さん向け週次','p-camp':'合宿効果','p-terakoya':'寺子屋参加者','p-newstarter':'新規・増員者'};
 
 function priorityPill(p){
   const cls = {'S':'good','A':'mid','B':'flat','C':'low'}[p] || 'flat';
@@ -4707,6 +4810,7 @@ document.getElementById('attFilterCloser').addEventListener('change', e=>{ attFi
 document.getElementById('tableSearchApo').addEventListener('input', e=>{ tableSearchState.apo = e.target.value; renderAllTables(); });
 document.getElementById('tableSearchSoutiku').addEventListener('input', e=>{ tableSearchState.soutiku = e.target.value; renderAllTables(); });
 document.getElementById('tableSearchCloser').addEventListener('input', e=>{ tableSearchState.closer = e.target.value; renderAllTables(); });
+document.getElementById('personalCompanyFilter').addEventListener('change', renderPersonalKpi);
 
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
@@ -4722,6 +4826,7 @@ document.querySelectorAll('.tab').forEach(tab=>{
     if(tab.dataset.panel === 'p-camp') renderCamp();
     if(tab.dataset.panel === 'p-terakoya') renderTerakoya();
     if(tab.dataset.panel === 'p-newstarter') renderNewStarter();
+    if(tab.dataset.panel === 'p-personal') renderPersonalKpi();
     updateTitleForActiveTab();
     // URLの#以降を現在のタブに合わせておく（ブラウザ履歴は増やさない）。
     // これにより「.../#p-camp」のようなリンクで特定タブへ直接遷移できるようになる（2026-09-23追加）。
@@ -5657,7 +5762,7 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
           urgent_targets_json=None, training_json=None, shift_status_json=None,
           clockout_csv=None, shodan_json=None, tenure_json=None, company_targets_json=None,
           houjin_crm_json=None, houjin_writeback_url=None, apo_report_json=None, camp_roster_json=None,
-          terakoya_json=None, newstarter_json=None, kakuho_json=None):
+          terakoya_json=None, newstarter_json=None, kakuho_json=None, personal_targets_json=None):
     end_dt = datetime.strptime(end, "%Y/%m/%d")
     start_dt = datetime.strptime(start, "%Y/%m/%d")
     day_start = end_dt.strftime("%Y/%m/%d")
@@ -6001,6 +6106,11 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
     company_targets_lock = {"locked": bool(_locked_month) and _locked_month == _now_month,
                             "month": _locked_month or ""}
 
+    personal_targets = {}
+    if personal_targets_json and os.path.exists(personal_targets_json):
+        with open(personal_targets_json, encoding="utf-8") as f:
+            personal_targets = json.load(f)
+
     # パートナーごとのシフト提出状況（2026-08-09追加・build_shift_status.pyの出力）。
     # 表示期間とは連動しない独立スナップショット（開拓先パートナー・行動分析タブと同じ設計）。
     shift_status = None
@@ -6128,6 +6238,8 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
     html_out = html_out.replace("__COMPANY_TARGETS_LOCK__", json.dumps(company_targets_lock))
     html_out = html_out.replace("__OVERALL_TARGETS__", json.dumps(overall_targets, ensure_ascii=False))
     html_out = html_out.replace("__COMPANY_TARGETS_BY_MONTH__", json.dumps(company_targets_by_month, ensure_ascii=False))
+    html_out = html_out.replace("__PERSONAL_TARGETS_JSON__",
+                                json.dumps(personal_targets, ensure_ascii=False).replace("<", r"\u003c"))
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html_out)
@@ -6227,6 +6339,9 @@ def main():
     ap.add_argument("--company-targets-json", default=None,
                      help="企業別の月次目標値JSON（data/company_targets.json・人手で編集）。"
                           "省略時は企業別タブの目標/達成率列が「未設定」表示になる")
+    ap.add_argument("--personal-targets-json", default=None,
+                     help="個人別の月次目標値JSON（data/personal_targets.json）。"
+                          "省略・ファイルなしの場合は個人KPIタブに未設定と表示する")
     ap.add_argument("--houjin-crm-json", default=None,
                      help="法人開拓・折衝ログの集計JSON（data/houjin_crm.json・build_houjin_crm.pyの出力）。"
                           "省略時は開拓先パートナータブの接触ログセクションが空になる")
@@ -6287,7 +6402,8 @@ def main():
                      camp_roster_json=args.camp_roster_json,
                      terakoya_json=args.terakoya_json,
                      newstarter_json=args.newstarter_json,
-                     kakuho_json=args.kakuho_json)
+                     kakuho_json=args.kakuho_json,
+                     personal_targets_json=args.personal_targets_json)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
