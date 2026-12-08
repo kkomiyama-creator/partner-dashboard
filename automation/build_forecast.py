@@ -643,14 +643,19 @@ def build_forecast(roster_csv, closing_csv, attendance_csv, asof, shodan_json=No
         if bt is None:
             res["note"] = (f"完了月が{len(completed)}ヶ月しかなく精度検証ができないため参考値です"
                            "（月を重ねると自動的に検証されます）")
-        if key == "seiyaku":
+        # 当日の残りは成約と売上に足す。アポは足さない：過去月を朝／日中／夜の状態で採点すると、
+        # 曜日別ペースがもともと高めのため日中・夜の誤差が悪化した（2026-12-08）。
+        in_progress = asof == datetime.datetime.now(JST).strftime("%Y/%m/%d")
+        add_today = today_remaining(daily, y, m, asof_day, in_progress)
+        if key == "uriage":
+            res["forecast"] = round(res["forecast"] + add_today)
+            res["today_remaining"] = round(add_today, 1)
+        elif key == "seiyaku":
             # 中心値＝予定積み上げと曜日別ペースの平均＋当日の残り（2026-12-01 改修・モジュール冒頭参照）。
             # 曜日別ペース（旧方式）の値は比較用に legacy_forecast に残す。
             legacy = res["forecast"]
             res["legacy_forecast"] = legacy
             res["method"] = "legacy"
-            in_progress = asof == datetime.datetime.now(JST).strftime("%Y/%m/%d")
-            add_today = today_remaining(daily, y, m, asof_day, in_progress)
             pipe, reason = forecast_with_schedule(daily, schedule, ledger_rows, y, m, asof_day)
             sched_fc = None
             if pipe:
