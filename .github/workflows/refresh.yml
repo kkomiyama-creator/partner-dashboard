@@ -29,7 +29,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -47,13 +47,15 @@ jobs:
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
           GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+          # 通過案件(kintone 406・閲覧専用)。未登録なら空になり、コミット済みJSONを使う。
+          KINTONE_406_API_TOKEN: ${{ secrets.KINTONE_406_API_TOKEN }}
         run: python3 automation/ci_refresh.py
 
       - name: Commit and push if changed
         run: |
           git config user.email "dashboard-bot@fit-founder.net"
           git config user.name "Dashboard Bot (GitHub Actions)"
-          git add index.html
+          git add index.html automation/data/kakuho_cases.json
           if git diff --cached --quiet; then
             echo "変更なし。コミットをスキップします。"
           else

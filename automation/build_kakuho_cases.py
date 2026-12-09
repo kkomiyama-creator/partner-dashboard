@@ -123,6 +123,9 @@ BRIEFING_GROUP_ID = "6daa7221ef7aae2e66b88d80c2d7a9b4"  # cyzenユーザー説�
 
 def def_name(rep):
     n = rep.get("report_definition_name") or ""
+    # 2026-12-07 全エリア新書式切替: 旧書式は「…（旧）」へ改名するため、旧・新どちらも本番名として数える。
+    if n.endswith("（旧）"):
+        n = n[:-len("（旧）")]
     if n.endswith(TRIAL_SUFFIX) and rep.get("group_id") != BRIEFING_GROUP_ID:
         return n[:-len(TRIAL_SUFFIX)]
     return n
@@ -268,12 +271,14 @@ def main():
     if args.closing_csv and os.path.exists(args.closing_csv):
         used = set()
         with open(args.closing_csv, encoding="utf-8-sig", newline="") as f:
-            rows = list(csv.reader(f))[1:]
+            header, *rows = list(csv.reader(f))
+        # 2026-12-09: シートに「支払方法」列が増えて日時の位置がずれたため、列名で探す。
+        ts_col = header.index("タイムスタンプ")
         for row in rows:
-            if len(row) < 9 or not row[0].strip():
+            if len(row) <= ts_col or not row[0].strip():
                 continue
             try:
-                at = datetime.datetime.strptime(row[8].strip(), "%Y/%m/%d %H:%M:%S").date()
+                at = datetime.datetime.strptime(row[ts_col].strip(), "%Y/%m/%d %H:%M:%S").date()
             except ValueError:
                 continue
             if at < since:

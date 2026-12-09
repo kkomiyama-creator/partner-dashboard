@@ -19,6 +19,7 @@ refresh_shodan_and_dashboards.py(引き続きこちらが正)を小宮山さん�
 使い方: python3 ci_refresh.py
 """
 import datetime
+import json
 import os
 import subprocess
 import sys
@@ -88,6 +89,17 @@ def apply_closing_supplement(closing_csv):
         for r in add:
             w.writerow((r + [""] * width)[:width])
     print(f"closing補完行を{len(add)}件追加: " + ", ".join(r[0] for r in add))
+
+
+def kakuho_is_stale(path, hours=3):
+    """通過案件JSONの生成時刻(JST)が hours 以上前、または読めなければ True。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            made = datetime.datetime.strptime(json.load(f)["generated"], "%Y-%m-%d %H:%M")
+    except (OSError, ValueError, KeyError):
+        return True
+    now = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
+    return now - made >= datetime.timedelta(hours=hours)
 
 
 def month_add(d, delta):
@@ -260,7 +272,8 @@ def main():
     # 通過案件（kintone「アポ後確」完了×Cyzen）。トークンがある環境では最新を作り直し、無い/失敗時は
     # コミット済みの automation/data/kakuho_cases.json を使う（画面の「更新」時刻で鮮度が分かる）。
     kakuho_json = os.path.join(AUTOMATION_DIR, "data", "kakuho_cases.json")
-    if os.environ.get("KINTONE_406_API_TOKEN"):
+    # 作り直しは数分かかるので、前回分が3時間以上古いときだけ行う（結果はworkflowがコミットする）。
+    if os.environ.get("KINTONE_406_API_TOKEN") and kakuho_is_stale(kakuho_json):
         print("--- build_kakuho_cases.py ---")
         since = "2026-09-01"  # 9月分から（小宮山さん指示 2026-11-06）
         r = subprocess.run(["python3", os.path.join(AUTOMATION_DIR, "build_kakuho_cases.py"),
