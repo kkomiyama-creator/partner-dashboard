@@ -254,6 +254,20 @@ td.company{color:var(--text-sub);}
 .pill.mid{background:var(--warn-bg); color:var(--warn);}
 .pill.low{background:var(--danger-bg); color:var(--danger);}
 .pill.flat{background:var(--border); color:var(--text-sub);}
+.personal-kpi-rate{font-size:.9em; font-weight:700; margin-inline-start:3px;}
+.personal-kpi-rate[data-signal="blue"]{color:#1e40af; background:#dbeafe;}
+.personal-kpi-rate[data-signal="yellow"]{color:#92400e; background:#fef3c7;}
+.personal-kpi-rate[data-signal="red"]{color:#991b1b; background:#fee2e2;}
+.personal-kpi-rate[data-signal]:not([data-signal=""]){padding:1px 3px; border-radius:4px;}
+.personal-kpi-target{color:var(--text-sub);}
+.personal-kpi-cumulative{display:block; font-size:.85em; color:var(--text-sub);}
+.personal-kpi-note{margin-bottom:6px;}
+.personal-kpi-summary{margin:12px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden;}
+.personal-kpi-summary h3{font-size:14px; margin:10px 12px 2px;}
+.personal-kpi-summary .note{margin:0 12px 8px;}
+.personal-kpi-summary table{min-width:0;}
+.personal-kpi-summary th{cursor:default; position:static;}
+.personal-kpi-no-answer{margin:12px 14px;}
 .pill.candidate{background:transparent; color:var(--warn); border:1px dashed var(--warn);}
 .pill.interview{background:transparent; color:var(--blue); border:1px dashed var(--blue);}
 .pill.mismatch{background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger);}
@@ -620,6 +634,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
         <div id="companyMemberChips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
       </div>
       <div class="card" id="companyMemberTableCard" style="display:none;">
+        <div id="companyMemberKpiNote" class="note personal-kpi-note" style="padding:8px 14px 0;" hidden></div>
         <div class="tablewrap"><table id="t-company-scoped"></table></div>
       </div>
       <div class="note" style="margin-top:10px; display:none;" id="companyScopedNote"></div>
@@ -634,6 +649,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <option value="stale_today">🗓 出退勤が本日でない（Slack報告が必要）</option>
     </select><span id="attFilterApoCount"></span>
       <input type="text" class="attfilter" id="tableSearchApo" placeholder="氏名・会社名で絞り込み…" style="margin-left:12px; min-width:200px;"></div>
+    <div id="apoKpiNote" class="note personal-kpi-note" hidden></div>
     <div class="card"><div class="tablewrap"><table id="t-apo"></table></div></div>
     <div class="note" style="margin-top:10px;">名前をクリックすると、その担当者の日別実績（アポ数・アポ成約・クロ成約・売上）を表示します。</div>
   </div>
@@ -646,6 +662,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <option value="stale_today">🗓 出退勤が本日でない（Slack報告が必要）</option>
     </select><span id="attFilterSoutikuCount"></span>
       <input type="text" class="attfilter" id="tableSearchSoutiku" placeholder="氏名・会社名で絞り込み…" style="margin-left:12px; min-width:200px;"></div>
+    <div id="soutikuKpiNote" class="note personal-kpi-note" hidden></div>
     <div class="card"><div class="tablewrap"><table id="t-soutiku"></table></div></div>
     <div class="note" style="margin-top:10px;">名前をクリックすると、その担当者の日別実績を表示します。</div>
   </div>
@@ -658,6 +675,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <option value="stale_today">🗓 出退勤が本日でない（Slack報告が必要）</option>
     </select><span id="attFilterCloserCount"></span>
       <input type="text" class="attfilter" id="tableSearchCloser" placeholder="氏名・会社名で絞り込み…" style="margin-left:12px; min-width:200px;"></div>
+    <div id="closerKpiNote" class="note personal-kpi-note" hidden></div>
     <div class="card"><div class="tablewrap"><table id="t-closer"></table></div></div>
     <div class="note" style="margin-top:10px;">名前をクリックすると、その担当者の日別実績を表示します。クローザー個人の「アポ数」はデータ上追跡していない（アポはアポインター側の実績としてのみ集計）ため、このタブに「アポ→成約率」列はありません。</div>
   </div>
@@ -1954,7 +1972,8 @@ function renderTable(tableId, columns, rows, opts={}){
         const v = r[i];
         let out = v;
         if(c.fmt) out = c.fmt(v, r);
-        return `<td class="${c.num?'num':''} ${c.cls||''}">${out}</td>`;
+        const csv = c.exportRaw ? ` data-csv-value="${escapeHtml(v)}"` : '';
+        return `<td class="${c.num?'num':''} ${c.cls||''}"${csv}>${out}</td>`;
       }).join('') + '</tr>';
     }).join('') + '</tbody>';
     table.innerHTML = thead + tbody;
@@ -1974,10 +1993,103 @@ function renderTable(tableId, columns, rows, opts={}){
   draw();
 }
 
+const PERSONAL_KPI_METRICS = [
+  {label:'アポ獲得', key:'apo', actualKey:'apo_kakutoku'},
+  {label:'アポ成約', key:'apo_seiyaku', actualKey:'apo_seiyaku'},
+  {label:'クロ成約', key:'clo_seiyaku', actualKey:'clo_seiyaku'},
+];
+const PERSONAL_TARGETS_BY_NAME = new Map();
+for(const [company, entry] of Object.entries(PERSONAL_TARGETS?.companies || {})){
+  for(const member of entry?.members || []){
+    const key = normNameJs(member.name);
+    if(!PERSONAL_TARGETS_BY_NAME.has(key)) PERSONAL_TARGETS_BY_NAME.set(key, []);
+    PERSONAL_TARGETS_BY_NAME.get(key).push({company, member});
+  }
+}
+function personalTargetFor(name, company, companyOnly = false){
+  const matches = PERSONAL_TARGETS_BY_NAME.get(normNameJs(name)) || [];
+  return matches.find(t => t.company === company) || (!companyOnly && matches.length === 1 ? matches[0] : null);
+}
+function personalGoal(member, key){
+  return key === 'clo_seiyaku' && member?.role !== 'closer' ? null : member?.[key];
+}
+function hasPersonalGoal(member){
+  return PERSONAL_KPI_METRICS.some(({key}) => personalGoal(member, key) != null);
+}
+function personalActuals(periods){
+  const byCompany = new Map();
+  function countsFor(r){
+    const company = r[2], name = normNameJs(r[1]);
+    if(!byCompany.has(company)) byCompany.set(company, new Map());
+    const people = byCompany.get(company);
+    if(!people.has(name)) people.set(name, {apo:0, apo_seiyaku:0, clo_seiyaku:0});
+    return people.get(name);
+  }
+  for(const d of periods){
+    for(const r of d.apo_ranking || []){
+      const counts = countsFor(r);
+      counts.apo += r[4] || 0;
+      counts.apo_seiyaku += r[3] || 0;
+    }
+    for(const r of d.closer_ranking || []){
+      countsFor(r).clo_seiyaku += r[3] || 0;
+    }
+  }
+  return byCompany;
+}
+function personalMonthToDate(month, end){
+  const start = month + '/01';
+  if(!DAILY_PERIODS[start] || !DAILY_PERIODS[end]) return null;
+  return Object.keys(DAILY_PERIODS).filter(date => date >= start && date <= end).sort()
+    .map(date => DAILY_PERIODS[date]);
+}
+function personalTargetMonthMatches(d){
+  const month = PERSONAL_TARGETS?.month;
+  return !!month && d?.start?.slice(0, 7) === month && d?.end?.slice(0, 7) === month;
+}
+function personalTableBasis(d){
+  if(!PERSONAL_TARGETS_BY_NAME.size || !personalTargetMonthMatches(d)) return null;
+  if(CURRENT_PERIOD === 'day' || CURRENT_PERIOD === 'week'){
+    const month = PERSONAL_TARGETS.month;
+    const periods = personalMonthToDate(month, d.end);
+    if(!periods) return null;
+    return {
+      actuals: personalActuals(periods),
+      std: standardProgressFor(month, d.end),
+      note: `個人KPIの達成率は ${d.end.slice(5)} 時点の月累計 ÷ 月目標。1段目の選択期間実績で並び替えます。`,
+    };
+  }
+  return {
+    std: signalBasis()?.std,
+    note: CURRENT_PERIOD === 'custom'
+      ? '個人KPIの達成率は選択期間の実績 ÷ 月目標。色はその期間の標準進捗率で判定します。'
+      : '個人KPIの達成率は表示月の月累計 ÷ 月目標。',
+  };
+}
+function renderPersonalTableNote(id, basis){
+  const el = document.getElementById(id);
+  el.hidden = !basis;
+  el.textContent = basis?.note || '';
+}
+function personalRate(actual, target, std){
+  const signal = signalFor(actual, target, std);
+  return `<span class="personal-kpi-rate" data-signal="${signal || ''}">${pct(100 * actual / target)}</span>`;
+}
+function personalTableCell(actual, name, company, key, basis, companyOnly = false){
+  if(!basis) return actual;
+  const entry = personalTargetFor(name, company, companyOnly);
+  const target = personalGoal(entry?.member, key);
+  if(!(target > 0)) return target === 0 ? `${actual} <small class="personal-kpi-target">目標0</small>` : actual;
+  const cumulative = basis.actuals;
+  const compared = cumulative ? cumulative.get(company)?.get(normNameJs(name))?.[key] ?? 0 : actual;
+  const result = `${compared} <span class="personal-kpi-target">/ ${target}</span> ${personalRate(compared, target, basis.std)}`;
+  return cumulative ? `${actual}<small class="personal-kpi-cumulative">月累計 ${result}</small>` : result;
+}
+
 function renderPersonalKpi(){
   const note = document.getElementById('personalKpiNote');
   const content = document.getElementById('personalKpiContent');
-  const {month, companies = {}, unanswered = []} = PERSONAL_TARGETS;
+  const {month, companies = {}, unanswered = []} = PERSONAL_TARGETS || {};
   content.hidden = !month;
   if(!month){
     note.textContent = '個人KPIの目標データは未設定です。';
@@ -2005,13 +2117,8 @@ function renderPersonalKpi(){
   const companyTargets = OVERALL_TARGETS.month === month || !OVERALL_TARGETS.month
     ? COMPANY_TARGETS_DEFAULT : (COMPANY_TARGETS_BY_MONTH[month] || {});
   const companyActuals = new Map((canCompare ? actual.companies : []).map(c => [c.company, c]));
-  const apoActuals = new Map((canCompare ? actual.apo_ranking : []).map(r => [normNameJs(r[1]), r]));
-  const closerActuals = new Map((canCompare ? actual.closer_ranking : []).map(r => [normNameJs(r[1]), r]));
-  const metrics = [
-    {label:'アポ獲得', key:'apo', actualKey:'apo_kakutoku'},
-    {label:'アポ成約', key:'apo_seiyaku', actualKey:'apo_seiyaku'},
-    {label:'クロ成約', key:'clo_seiyaku', actualKey:'clo_seiyaku'},
-  ];
+  const memberActuals = canCompare ? personalActuals([actual]) : null;
+  const metrics = PERSONAL_KPI_METRICS;
   const companyCol = {label:'会社', fmt:escapeHtml};
   const display = v => v ?? 'ー';
   const summaryRows = [];
@@ -2022,19 +2129,16 @@ function renderPersonalKpi(){
     const companyGoal = companyTargets[company];
     const companyActual = companyActuals.get(company);
     const totals = metrics.map(({key, actualKey}) => {
-      const values = members.map(m => m[key]).filter(v => v != null);
+      const values = members.map(m => personalGoal(m, key)).filter(v => v != null);
       const total = values.length ? values.reduce((sum, v) => sum + v, 0) : null;
       return [canCompare ? companyActual?.[actualKey] ?? 0 : null, companyGoal?.[key], total].map(display).join(' / ');
     });
     summaryRows.push([company, entry ? '回答あり' : '未回答', ...totals]);
 
     for(const member of members){
-      const name = normNameJs(member.name);
-      const apo = apoActuals.get(name);
-      const closer = closerActuals.get(name);
-      // apo_ranking: [順位, 氏名, 会社, アポ成約, アポ獲得]、closer_ranking の r[3] はクロ成約。
-      const counts = canCompare ? [apo?.[4] ?? 0, apo?.[3] ?? 0, closer?.[3] ?? 0] : [null, null, null];
-      const goals = metrics.map(({key}) => member[key]);
+      const memberCounts = memberActuals?.get(company)?.get(normNameJs(member.name));
+      const counts = metrics.map(({key}) => canCompare ? memberCounts?.[key] ?? 0 : null);
+      const goals = metrics.map(({key}) => personalGoal(member, key));
       // -1 は目標なし・月不一致の行を進捗順で末尾に置くための並び替え用の値。
       const ratios = goals.map((goal, i) => canCompare && goal > 0 ? counts[i] / goal : -1);
       const eligible = ratios.filter(r => r >= 0);
@@ -2059,11 +2163,12 @@ function renderPersonalKpi(){
 }
 
 function currentTableExport(panelId){
-  const table = document.querySelector('#' + panelId + ' table');
+  const table = panelId === 'p-company' && COMPANY_SCOPE
+    ? document.getElementById('t-company-scoped') : document.querySelector('#' + panelId + ' table');
   if(!table) return null;
   const headCells = [...table.querySelectorAll('thead th')].map(th => th.textContent.replace(/[▲▼]/g,'').trim());
   const rows = [...table.querySelectorAll('tbody tr')].map(tr =>
-    [...tr.querySelectorAll('td')].map(td => td.textContent.trim())
+    [...tr.querySelectorAll('td')].map(td => td.dataset.csvValue ?? td.textContent.trim())
   );
   return {header: headCells, rows};
 }
@@ -2140,11 +2245,16 @@ function renderPositionMatrices(d){
 
 function renderAllTables(){
   const d = currentData();
+  const personalBasis = personalTableBasis(d);
+  const personalKpiFmt = key => (v, r) => personalTableCell(v, r[1], r[2], key, personalBasis);
+  for(const id of ['apoKpiNote', 'soutikuKpiNote', 'closerKpiNote']){
+    renderPersonalTableNote(id, personalBasis);
+  }
   populateCompanyScopeList(d);
   document.getElementById('companyAllView').style.display = COMPANY_SCOPE ? 'none' : '';
   document.getElementById('companyScopedView').style.display = COMPANY_SCOPE ? '' : 'none';
   if(COMPANY_SCOPE){
-    renderCompanyScopedView(d);
+    renderCompanyScopedView(d, personalBasis);
   } else {
   const companyByName = new Map(d.companies.map(c=>[c.company, c]));
   const ctRate = (actual, target) => (target ? Math.round((actual||0)/target*1000)/10 : null);
@@ -2228,7 +2338,8 @@ function renderAllTables(){
   document.getElementById('attFilterApoCount').textContent = `該当 ${apoFiltered.length}/${apoAll.length}名`;
   renderTable('t-apo', [
     {label:'順位', num:true}, {label:'名前'}, {label:'会社名', cls:'company'},
-    {label:'成約数', num:true}, {label:'アポ数', num:true}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
+    {label:'成約数', num:true, exportRaw:true, fmt:personalKpiFmt('apo_seiyaku')},
+    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
     {label:'取材候補', fmt:v=>interviewCell(v)}, {label:'強化対象', fmt:v=>reinforcementCell(v)},
     {label:'スポット作成数', num:true, fmt:v=>spotCountCell(v)}, {label:'最終出退勤', fmt:v=>lastInOutCell(v)},
     {label:'出勤打刻', fmt:v=>attendanceCell(v)},
@@ -2239,7 +2350,7 @@ function renderAllTables(){
     {label:'在籍', fmt:(v,r)=>tenureCell(r[1])},
     {label:'役員会ターゲット', fmt:(v,r)=>urgentTargetCell(r[1])},
   ], apoFiltered,
-     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1])});
+     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1], r[2])});
 
   const soutikuAll = d.soutiku_ranking.map(r=>[r[0], r[1], r[2], r[3], r[4], r[4]?round1(r[3]/r[4]*100):null, r[5], r[6],
     r[8], {last_in:r[9], last_out:r[10]}, {legacy:r[7], rec:r[11]},
@@ -2248,7 +2359,8 @@ function renderAllTables(){
   document.getElementById('attFilterSoutikuCount').textContent = `該当 ${soutikuFiltered.length}/${soutikuAll.length}名`;
   renderTable('t-soutiku', [
     {label:'順位', num:true}, {label:'名前'}, {label:'会社名', cls:'company'},
-    {label:'成約数', num:true}, {label:'アポ数', num:true}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
+    {label:'成約数', num:true, exportRaw:true, fmt:personalKpiFmt('apo_seiyaku')},
+    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
     {label:'取材候補', fmt:v=>interviewCell(v)}, {label:'強化対象', fmt:v=>reinforcementCell(v)},
     {label:'スポット作成数', num:true, fmt:v=>spotCountCell(v)}, {label:'最終出退勤', fmt:v=>lastInOutCell(v)},
     {label:'出勤打刻', fmt:v=>attendanceCell(v)},
@@ -2259,7 +2371,7 @@ function renderAllTables(){
     {label:'在籍', fmt:(v,r)=>tenureCell(r[1])},
     {label:'役員会ターゲット', fmt:(v,r)=>urgentTargetCell(r[1])},
   ], soutikuFiltered,
-     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1])});
+     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1], r[2])});
 
   const closerAll = d.closer_ranking.map(r=>[r[0], r[1], r[2], r[3], r[4], r[5], r[6],
     r[8], {last_in:r[9], last_out:r[10]}, {legacy:r[7], rec:r[11]}, r[1]]);
@@ -2267,14 +2379,14 @@ function renderAllTables(){
   document.getElementById('attFilterCloserCount').textContent = `該当 ${closerFiltered.length}/${closerAll.length}名`;
   renderTable('t-closer', [
     {label:'順位', num:true}, {label:'名前'}, {label:'会社名', cls:'company'},
-    {label:'成約数', num:true}, {label:'売上', num:true, fmt:v=>yen(v)},
+    {label:'成約数', num:true, exportRaw:true, fmt:personalKpiFmt('clo_seiyaku')}, {label:'売上', num:true, fmt:v=>yen(v)},
     {label:'取材候補', fmt:v=>interviewCell(v)}, {label:'強化対象', fmt:v=>reinforcementCell(v)},
     {label:'スポット作成数', num:true, fmt:v=>spotCountCell(v)}, {label:'最終出退勤', fmt:v=>lastInOutCell(v)},
     {label:'出勤打刻', fmt:v=>attendanceCell(v)},
     {label:'在籍', fmt:(v,r)=>tenureCell(r[1])},
     {label:'役員会ターゲット', fmt:(v,r)=>urgentTargetCell(r[1])},
   ], closerFiltered,
-     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1])});
+     {defaultSort:3, directCheck:r=>r[2].includes('Fit Founder'), rowClick:r=>openPersonDetail(r[1], r[2])});
 
   renderNaihan(d);
 }
@@ -2336,7 +2448,7 @@ function renderNaihan(d){
     {label:'成約率（商談数ベース）', num:true, fmt:v=>v===null?'—':v+'%'},
     {label:'売上（クロ側）', num:true, fmt:v=>yen(v)},
     {label:'平均売価', num:true, fmt:v=>v===null?'—':yen(v)},
-  ], rows, {defaultSort:2, rowClick:r=>openPersonDetail(r[0])});
+  ], rows, {defaultSort:2, rowClick:r=>openPersonDetail(r[0], r[1])});
 }
 
 function renderAlertBanner(){
@@ -2426,26 +2538,36 @@ function renderShodanPipeline(){
 }
 
 // ---------- 企業別タブの会社スコープ（検索して1社に絞り込み・2026-08-04追加） ----------
+function companyScopeNames(d){
+  const names = new Set(d.companies.map(c => c.company));
+  if(personalTargetMonthMatches(d)){
+    for(const [company, entry] of Object.entries(PERSONAL_TARGETS.companies || {})){
+      if(entry?.members?.some(hasPersonalGoal)) names.add(company);
+    }
+  }
+  return [...names];
+}
 function populateCompanyScopeList(d){
   const list = document.getElementById('companyScopeList');
   if(!list) return;
-  const names = [...new Set(d.companies.map(c=>c.company))].sort((a,b)=>a.localeCompare(b,'ja'));
+  const names = companyScopeNames(d).sort((a,b)=>a.localeCompare(b,'ja'));
   list.innerHTML = names.map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
 }
 function computeCompanyMembers(d, company){
   const byName = new Map();
-  const get = n => {
-    if(!byName.has(n)) byName.set(n, {name:n, apoCount:0, apoSeiyaku:0, cloSeiyaku:0, uriage:0, activeDays:null});
-    return byName.get(n);
+  const get = name => {
+    const key = normNameJs(name);
+    if(!byName.has(key)) byName.set(key, {name, apoCount:0, apoSeiyaku:0, cloSeiyaku:0, uriage:0, activeDays:null});
+    return byName.get(key);
   };
   d.apo_ranking.filter(r=>r[2]===company).forEach(r=>{
-    const rec = get(r[1]); rec.apoSeiyaku = r[3]; rec.apoCount = r[4];
+    const rec = get(r[1]); rec.apoSeiyaku += r[3]; rec.apoCount += r[4];
   });
   d.closer_ranking.filter(r=>r[2]===company).forEach(r=>{
-    const rec = get(r[1]); rec.cloSeiyaku = r[3]; rec.uriage = r[4];
+    const rec = get(r[1]); rec.cloSeiyaku += r[3]; rec.uriage += r[4];
   });
   (d.attendance_person_rows || []).filter(r=>r[1]===company).forEach(r=>{
-    const rec = get(r[0]); rec.activeDays = r[2];
+    const rec = get(r[0]); rec.activeDays = rec.activeDays == null ? r[2] : Math.max(rec.activeDays, r[2] ?? 0);
   });
   return [...byName.values()].sort((a,b)=> (b.uriage - a.uriage) || (b.apoCount - a.apoCount));
 }
@@ -2459,20 +2581,32 @@ const COMPANY_MEMBER_METRICS = [
   {label:'売上', colIdx:4},
   {label:'稼働日数', colIdx:5},
 ];
-function renderCompanyScopedView(d){
+function renderCompanyScopedView(d, personalBasis){
   const company = COMPANY_SCOPE;
   const people = computeCompanyMembers(d, company);
   const rows = people.map(p => [p.name, p.apoCount, p.apoSeiyaku, p.cloSeiyaku, p.uriage, p.activeDays]);
+  const members = PERSONAL_TARGETS?.companies?.[company]?.members || [];
+  if(personalBasis){
+    const rowNames = new Set(people.map(p => normNameJs(p.name)));
+    for(const member of members){
+      const key = normNameJs(member.name);
+      if(rowNames.has(key) || !hasPersonalGoal(member)) continue;
+      rows.push([member.name, 0, 0, 0, 0, null]);
+      rowNames.add(key);
+    }
+  }
+  renderPersonalTableNote('companyMemberKpiNote', members.some(hasPersonalGoal) ? personalBasis : null);
+  const personalKpiFmt = key => (v, r) => personalTableCell(v, r[0], company, key, personalBasis, true);
 
   function drawMemberTable(sortColIdx){
     renderTable('t-company-scoped', [
       {label:'名前'},
-      {label:'アポ獲得数', num:true},
-      {label:'アポ成約', num:true},
-      {label:'クロ成約', num:true},
+      {label:'アポ獲得数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')},
+      {label:'アポ成約', num:true, exportRaw:true, fmt:personalKpiFmt('apo_seiyaku')},
+      {label:'クロ成約', num:true, exportRaw:true, fmt:personalKpiFmt('clo_seiyaku')},
       {label:'売上', num:true, fmt:v=>yen(v)},
       {label:'稼働日数', num:true, fmt:v=>(v===null||v===undefined)?'—':v},
-    ], rows, {defaultSort: sortColIdx, rowClick: r=>openPersonDetail(r[0])});
+    ], rows, {defaultSort: sortColIdx, rowClick: r=>openPersonDetail(r[0], company)});
   }
 
   // 2026-09-01: 以前はチップをクリックするまでテーブル非表示だったが、小宮山さんの指摘で
@@ -2495,7 +2629,7 @@ function renderCompanyScopedView(d){
   drawMemberTable(DEFAULT_METRIC_COL);
 
   document.getElementById('companyScopedNote').textContent =
-    `${company} の担当者 ${people.length}名／期間: ${d.start}〜${d.end}。行をクリックすると個人の日別実績を表示します。上部のKPIタイルもこの会社の値に切り替わっています（他のランキングタブは全社表示のままです）。`;
+    `${company} の担当者 ${rows.length}名／期間: ${d.start}〜${d.end}。行をクリックすると個人の日別実績を表示します。上部のKPIタイルもこの会社の値に切り替わっています（他のランキングタブは全社表示のままです）。`;
 }
 function setCompanyScope(company){
   COMPANY_SCOPE = company || null;
@@ -4389,7 +4523,7 @@ function _fillDeclineDrillTable(people, includeCompanyCol){
   const thead = '<thead><tr>' + cols.map(c=>`<th class="${numCols.has(c)?'num':''}">${c}</th>`).join('') + '</tr></thead>';
   const tbody = '<tbody>' + (people.length ? people.map(p=>{
     const active = p['直近週稼働(出退勤/GPS)'] === '○';
-    let row = `<tr><td class="name clickable-name" data-name="${escapeHtml(p['氏名'])}">${escapeHtml(p['氏名'])}</td>`;
+    let row = `<tr><td class="name clickable-name" data-name="${escapeHtml(p['氏名'])}" data-company="${escapeHtml(p['所属会社'] || '')}">${escapeHtml(p['氏名'])}</td>`;
     if(includeCompanyCol) row += `<td>${escapeHtml(p['所属会社']||'')}</td>`;
     row += `<td>${escapeHtml(p['役割区分']||'')}</td><td>${escapeHtml(p['評価軸']||'')}</td><td>${escapeHtml(p['要因分類']||'')}</td>` +
       `<td class="num">${p['基準週平均アポ獲得数']}</td><td class="num">${p['直近週アポ獲得数']}</td>` +
@@ -4400,7 +4534,7 @@ function _fillDeclineDrillTable(people, includeCompanyCol){
   }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--text-sub);">対象者なし</td></tr>`) + '</tbody>';
   table.innerHTML = thead + tbody;
   table.querySelectorAll('.clickable-name').forEach(td=>{
-    td.addEventListener('click', ()=> openPersonDetail(td.dataset.name));
+    td.addEventListener('click', ()=> openPersonDetail(td.dataset.name, td.dataset.company));
   });
   document.getElementById('drillModal').classList.add('show');
 }
@@ -4790,7 +4924,7 @@ document.getElementById('targetColToggle').addEventListener('change', (e)=>{
   const resetBtn = document.getElementById('companyScopeResetBtn');
   const apply = () => {
     const v = input.value.trim();
-    const names = [...new Set(currentData().companies.map(c=>c.company))];
+    const names = companyScopeNames(currentData());
     if(!v){ alert('会社名を入力または選択してください。'); return; }
     if(!names.includes(v)){ alert('この期間に該当する会社が見つかりません。候補から選択してください。'); return; }
     setCompanyScope(v);
@@ -4963,16 +5097,50 @@ function openDrilldown(company){
 }
 
 // ---------- 個人名クリック→日別実績 ----------
-function openPersonDetail(name){
-  let company = '';
+function personalKpiSummaryHtml(name, company){
+  const entry = personalTargetFor(name, company);
+  const month = PERSONAL_TARGETS?.month;
+  if(!month || !hasPersonalGoal(entry?.member)){
+    return '<div class="note personal-kpi-no-answer">個人目標の回答がありません</div>';
+  }
+  const monthData = [MONTHLY_PERIODS[month], PERIODS.month].find(personalTargetMonthMatches);
+  const latestDay = DAILY_DATES.find(date => date.slice(0, 7) === month);
+  const periods = monthData ? [monthData] : personalMonthToDate(month, latestDay);
+  const end = periods?.at(-1)?.end;
+  const std = end ? standardProgressFor(month, end) : null;
+  const counts = periods ? personalActuals(periods).get(company || entry.company)?.get(normNameJs(name)) : null;
+  const rows = PERSONAL_KPI_METRICS.map(({label, key}) => {
+    const actual = periods ? counts?.[key] ?? 0 : null;
+    const target = personalGoal(entry.member, key);
+    const signal = signalFor(actual, target, std);
+    const rate = signal ? personalRate(actual, target, std) : '—';
+    const remaining = actual != null && target > 0 ? Math.max(0, target - actual) : '—';
+    return `<tr><td>${label}</td><td class="num">${actual ?? '—'}</td><td class="num">${target ?? '—'}</td>
+      <td class="num">${rate}</td><td class="num">${remaining}</td><td>${signal ? signalPill(signal) : '—'}</td></tr>`;
+  }).join('');
+  return `<section class="personal-kpi-summary">
+    <h3>${Number(month.slice(5))}月の個人KPI</h3>
+    <div class="note">${end ? `${end} 時点の月累計` : '目標月の実績データなし'} ／ 標準進捗率 ${pct(std === null ? null : 100 * std)}</div>
+    <div class="tablewrap"><table aria-label="月次個人KPI">
+      <thead><tr><th>指標</th><th class="num">実績</th><th class="num">目標</th><th class="num">達成率</th><th class="num">残り件数</th><th>信号</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </section>`;
+}
+
+function openPersonDetail(name, company = ''){
   const dates = [...DAILY_DATES].sort();
   const nameKey = normNameJs(name);
+  const findRow = ranking => {
+    const matches = ranking.filter(r => normNameJs(r[1]) === nameKey);
+    return matches.find(r => r[2] === company) || (matches.length === 1 ? matches[0] : null);
+  };
+  let latestCompany = '';
   const rows = dates.map(date=>{
     const dp = DAILY_PERIODS[date];
-    const apoRow = dp.apo_ranking.find(r=>normNameJs(r[1])===nameKey);
-    const cloRow = dp.closer_ranking.find(r=>normNameJs(r[1])===nameKey);
-    if(apoRow) company = apoRow[2];
-    else if(cloRow) company = cloRow[2];
+    const apoRow = findRow(dp.apo_ranking);
+    const cloRow = findRow(dp.closer_ranking);
+    latestCompany = apoRow?.[2] || cloRow?.[2] || latestCompany;
     return [date, apoRow ? apoRow[4] : 0, apoRow ? apoRow[3] : 0, cloRow ? cloRow[3] : 0, cloRow ? cloRow[4] : 0];
   });
   const totalApo = rows.reduce((s,r)=>s+r[1], 0);
@@ -4981,10 +5149,9 @@ function openPersonDetail(name){
 
   document.getElementById('drillTitle').textContent = name;
   const summaryLine =
-    `${company || '会社不明'}／${dates[0]}〜${dates[dates.length-1]} 日別実績（累計: アポ${totalApo}件・アポ成約${totalApoSeiyaku}件・クロ成約${totalCloSeiyaku}件）`;
+    `${company || latestCompany || '会社不明'}／${dates[0]}〜${dates[dates.length-1]} 日別実績（累計: アポ${totalApo}件・アポ成約${totalApoSeiyaku}件・クロ成約${totalCloSeiyaku}件）`;
   document.getElementById('drillSub').innerHTML = escapeHtml(summaryLine) + attendanceDetailHtml(name);
 
-  document.getElementById('drillExtra').innerHTML = '';
   const table = document.getElementById('drillTable');
   table.onclick = null;
   const cols = ['日付','アポ数','アポ成約','クロ成約','売上'];
@@ -5007,7 +5174,7 @@ function openPersonDetail(name){
     tr.after(detail);
     tr.firstElementChild.textContent = '▾ ' + tr.dataset.date;
   };
-  document.getElementById('drillExtra').innerHTML = kakuhoCasesHtml(name);
+  document.getElementById('drillExtra').innerHTML = personalKpiSummaryHtml(name, company || latestCompany) + kakuhoCasesHtml(name);
 
   document.getElementById('drillModal').classList.add('show');
 }
@@ -5171,7 +5338,7 @@ function openTileDrillScoped(kind, d, company){
   ).join('') : `<tr><td colspan="${def.cols.length}" style="text-align:center;color:var(--text-sub);">該当データなし</td></tr>`) + '</tbody>';
   table.innerHTML = thead + tbody;
   table.querySelectorAll('.clickable-name').forEach(td=>{
-    td.addEventListener('click', ()=> openPersonDetail(td.dataset.name));
+    td.addEventListener('click', ()=> openPersonDetail(td.dataset.name, company));
   });
   document.getElementById('drillModal').classList.add('show');
 }
