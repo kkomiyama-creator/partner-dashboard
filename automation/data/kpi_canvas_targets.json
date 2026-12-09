@@ -184,9 +184,16 @@
    ]
   },
   "D-MAK株式会社": {
-   "apo_seiyaku": null,
-   "clo_seiyaku": null,
-   "apo": null
+   "apo_seiyaku": 4,
+   "clo_seiyaku": 4,
+   "apo": 20,
+   "members": [
+    "佐藤海斗",
+    "石山大河",
+    "長谷川景英",
+    "古賀和也",
+    "安藤大晃"
+   ]
   },
   "株式会社STORIA": {
    "apo_seiyaku": 5,

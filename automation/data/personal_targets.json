@@ -799,6 +799,51 @@
      "clo_seiyaku": 5
     }
    ]
+  },
+  "D-MAK株式会社": {
+   "answered_at": "2026-12-09T09:19:00+09:00",
+   "members": [
+    {
+     "id": "00-0132",
+     "name": "佐藤海斗",
+     "role": "apo",
+     "apo": 2,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0117",
+     "name": "石山大河",
+     "role": "apo",
+     "apo": 14,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0709",
+     "name": "長谷川景英",
+     "role": "apo",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1018",
+     "name": "古賀和也",
+     "role": "apo",
+     "apo": 3,
+     "apo_seiyaku": 1,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a0012",
+     "name": "安藤大晃",
+     "role": "closer",
+     "apo": 0,
+     "apo_seiyaku": 0,
+     "clo_seiyaku": 4
+    }
+   ]
   }
  },
  "unanswered": [
@@ -808,7 +853,6 @@
   "株式会社日本建装",
   "株式会社ベスティブロ",
   "NEO",
-  "D-MAK株式会社",
   "ティーダサポート株式会社",
   "株式会社Fit Founder",
   "株式会社K-growth",
