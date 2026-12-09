@@ -690,6 +690,11 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
       <div class="table-caption" id="personalMembersLabel">個人別（実績 / 目標 / 進捗率）</div>
       <div class="card"><div class="tablewrap" tabindex="0" role="region" aria-labelledby="personalMembersLabel"><table id="t-personal"></table></div></div>
       <div id="personalKpiEmpty" class="note" style="margin-top:10px;" role="status"></div>
+      <div id="terakoyaTargetsBlock" hidden>
+        <div class="table-caption" id="terakoyaTargetsLabel" style="margin-top:22px;">🎓 寺子屋対象者の今月の生産性（月累計・リアルタイム）</div>
+        <div id="terakoyaTargetsNote" class="note" style="margin-bottom:8px;" role="status"></div>
+        <div class="card"><div class="tablewrap" tabindex="0" role="region" aria-labelledby="terakoyaTargetsLabel"><table id="t-terakoya-targets"></table></div></div>
+      </div>
     </div>
   </div>
   <div id="p-naihan" class="panel">
@@ -1091,6 +1096,7 @@ const COMPANY_TARGETS_LOCK = __COMPANY_TARGETS_LOCK__;
 const COMPANY_TARGETS_BY_MONTH = __COMPANY_TARGETS_BY_MONTH__;
 const OVERALL_TARGETS = __OVERALL_TARGETS__;
 const PERSONAL_TARGETS = __PERSONAL_TARGETS_JSON__;
+const TERAKOYA_TARGETS = __TERAKOYA_TARGETS_JSON__;
 // 端末に保存された目標は、フォーム集計の対象月が切り替わったら持ち越さない。
 const COMPANY_TARGETS_STORAGE_KEY = OVERALL_TARGETS.month
   ? 'partnerDashboardCompanyTargets_v1_' + OVERALL_TARGETS.month
@@ -2165,6 +2171,62 @@ function renderPersonalKpi(){
   ];
   renderTable('t-personal', columns, memberRows, {defaultSort:columns.length - 1});
   document.getElementById('personalKpiEmpty').textContent = memberRows.length ? '' : '個人目標の回答がありません。';
+  renderTerakoyaTargets();
+}
+
+// 寺子屋対象者の今月の生産性（月累計）。対象者の判定は11月分で固定、生産性は最新の月次データから計算する。
+// 生産性＝アポインターはアポ獲得÷稼働日、クローザーはクロ成約÷稼働日（稼働日＝当月の出勤打刻のある日数）。
+function renderTerakoyaTargets(){
+  const block = document.getElementById('terakoyaTargetsBlock');
+  const members = TERAKOYA_TARGETS?.members || [];
+  block.hidden = !members.length;
+  if(!members.length) return;
+  const actual = PERIODS.month;
+  const label = actual?.end ? actual.end.slice(5) : '';
+  const days = new Map((actual?.attendance_person_rows || []).map(r => [normNameJs(r[0]), r[2] || 0]));
+  const apo = new Map(), clo = new Map();
+  for(const r of actual?.apo_ranking || []) apo.set(normNameJs(r[1]), (apo.get(normNameJs(r[1])) || 0) + (r[4] || 0));
+  for(const r of actual?.closer_ranking || []) clo.set(normNameJs(r[1]), (clo.get(normNameJs(r[1])) || 0) + (r[3] || 0));
+  const avg = TERAKOYA_TARGETS.avg || {};
+  const filterVal = document.getElementById('personalCompanyFilter').value;
+  const goalMonthOk = PERSONAL_TARGETS?.month && actual?.start?.slice(0, 7) === PERSONAL_TARGETS.month;
+  const rows = [];
+  for(const m of members){
+    if(filterVal && m.company !== filterVal) continue;
+    const key = normNameJs(m.name);
+    const closer = m.role === 'closer';
+    const d = days.get(key) || 0;
+    const count = (closer ? clo : apo).get(key) || 0;
+    const rate = d > 0 ? count / d : null;
+    const base = avg[m.role];
+    const ratio = rate === null || !base ? -1 : rate / base;
+    const target = goalMonthOk ? personalTargetFor(m.name, m.company) : null;
+    const goalKey = closer ? 'clo_seiyaku' : 'apo';
+    const goal = personalGoal(target?.member, goalKey);
+    rows.push([m.company, m.name, m.owner, closer ? 'クローザー' : 'アポインター', m.cls, d, count, rate ?? -1, ratio,
+      m.base_rate, goal != null ? count / goal : -1, {goal, closer}]);
+  }
+  const rateTxt = v => v < 0 ? 'ー' : v.toFixed(2);
+  const clsCls = {A:'low', B:'mid', C:'flat', D:'flat'};
+  const columns = [
+    {label:'会社', fmt:escapeHtml}, {label:'氏名', fmt:escapeHtml}, {label:'KPIオーナー', fmt:escapeHtml}, {label:'役割'},
+    {label:'区分', fmt:v => `<span class="pill ${clsCls[v] || 'flat'}">${v}</span>`},
+    {label:'今月の稼働日', num:true, fmt:v => v || '0'},
+    {label:'今月の実績', num:true, fmt:(v, r) => `${v}<small class="personal-kpi-target"> ${r.at(-1).closer ? 'クロ成約' : 'アポ'}</small>`},
+    {label:'今月の生産性（件/日）', num:true, fmt:v => v < 0 ? '<span class="pill flat">未稼働</span>' : `<b>${rateTxt(v)}</b>`},
+    {label:'平均比（11月平均）', num:true, fmt:v => v < 0 ? 'ー' : signalPill(v >= 1 ? 'blue' : v >= 0.5 ? 'yellow' : 'red', `平均の${(v*100).toFixed(0)}%`).replace(/<\/span>$/, ` ${(v*100).toFixed(0)}%</span>`)},
+    {label:'11月の生産性', num:true, fmt:v => rateTxt(v)},
+    {label:'12月個人目標の進捗', num:true, fmt:(v, r) => {
+      const {goal, closer} = r.at(-1);
+      return goal > 0 ? `${r[6]} / ${goal} ${personalRate(r[6], goal, actual?.end ? standardProgressFor(PERSONAL_TARGETS.month, actual.end) : null)}` : 'ー';
+    }},
+  ];
+  const working = rows.filter(r => r[5] > 0).length;
+  const recovered = rows.filter(r => r[8] >= 1).length;
+  document.getElementById('terakoyaTargetsNote').textContent =
+    `対象 ${rows.length}名（${TERAKOYA_TARGETS.basis}で役割別の平均未満・平均はアポインター${avg.appointer}件/日・クローザー${avg.closer}件/日）。` +
+    `${label}時点：稼働あり ${working}名、平均以上 ${recovered}名。生産性＝アポインターはアポ獲得÷稼働日、クローザーはクロ成約÷稼働日（稼働日は出勤打刻のある日数で、11月の判定の稼働日とは数え方が少し異なります）。月初は稼働日が少なく振れが大きい参考値です。`;
+  renderTable('t-terakoya-targets', columns, rows, {defaultSort:8});
 }
 
 function currentTableExport(panelId){
@@ -5934,7 +5996,7 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
           urgent_targets_json=None, training_json=None, shift_status_json=None,
           clockout_csv=None, shodan_json=None, tenure_json=None, company_targets_json=None,
           houjin_crm_json=None, houjin_writeback_url=None, apo_report_json=None, camp_roster_json=None,
-          terakoya_json=None, newstarter_json=None, kakuho_json=None, personal_targets_json=None):
+          terakoya_json=None, newstarter_json=None, kakuho_json=None, personal_targets_json=None, terakoya_targets_json=None):
     end_dt = datetime.strptime(end, "%Y/%m/%d")
     start_dt = datetime.strptime(start, "%Y/%m/%d")
     day_start = end_dt.strftime("%Y/%m/%d")
@@ -6283,6 +6345,12 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
         with open(personal_targets_json, encoding="utf-8") as f:
             personal_targets = json.load(f)
 
+    # 寺子屋対象者（11月判定）。今月の生産性は画面側で月累計から計算する。
+    terakoya_targets = {}
+    if terakoya_targets_json and os.path.exists(terakoya_targets_json):
+        with open(terakoya_targets_json, encoding="utf-8") as f:
+            terakoya_targets = json.load(f)
+
     # パートナーごとのシフト提出状況（2026-08-09追加・build_shift_status.pyの出力）。
     # 表示期間とは連動しない独立スナップショット（開拓先パートナー・行動分析タブと同じ設計）。
     shift_status = None
@@ -6412,6 +6480,8 @@ def build(roster_csv, closing_csv, start, end, out_path, attendance_csv=None, st
     html_out = html_out.replace("__COMPANY_TARGETS_BY_MONTH__", json.dumps(company_targets_by_month, ensure_ascii=False))
     html_out = html_out.replace("__PERSONAL_TARGETS_JSON__",
                                 json.dumps(personal_targets, ensure_ascii=False).replace("<", r"\u003c"))
+    html_out = html_out.replace("__TERAKOYA_TARGETS_JSON__",
+                                json.dumps(terakoya_targets, ensure_ascii=False).replace("<", r"\u003c"))
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html_out)
@@ -6514,6 +6584,9 @@ def main():
     ap.add_argument("--personal-targets-json", default=None,
                      help="個人別の月次目標値JSON（data/personal_targets.json）。"
                           "省略・ファイルなしの場合は個人KPIタブに未設定と表示する")
+    ap.add_argument("--terakoya-targets-json", default=None,
+                     help="寺子屋対象者JSON（data/terakoya_targets.json）。"
+                          "省略・ファイルなしの場合は個人KPIタブの寺子屋対象者セクションを非表示にする")
     ap.add_argument("--houjin-crm-json", default=None,
                      help="法人開拓・折衝ログの集計JSON（data/houjin_crm.json・build_houjin_crm.pyの出力）。"
                           "省略時は開拓先パートナータブの接触ログセクションが空になる")
@@ -6575,7 +6648,8 @@ def main():
                      terakoya_json=args.terakoya_json,
                      newstarter_json=args.newstarter_json,
                      kakuho_json=args.kakuho_json,
-                     personal_targets_json=args.personal_targets_json)
+                     personal_targets_json=args.personal_targets_json,
+                     terakoya_targets_json=args.terakoya_targets_json)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

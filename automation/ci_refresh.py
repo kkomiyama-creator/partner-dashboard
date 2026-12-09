@@ -240,6 +240,7 @@ def main():
     # ではない(automation/data/company_targets.json としてgit管理・毎回チェックアウトされる)。
     company_targets_json = os.path.join(AUTOMATION_DIR, "data", "company_targets.json")
     personal_targets_json = os.path.join(AUTOMATION_DIR, "data", "personal_targets.json")
+    terakoya_targets_json = os.path.join(AUTOMATION_DIR, "data", "terakoya_targets.json")
 
     # 法人開拓・折衝ログ(2026-09-01追加)。gsheets_client_ci.fetch_allが取得したCSVを
     # build_houjin_crm.pyで会社別に集計する。除外リスト・名寄せエイリアスも人手編集ファイル
@@ -292,6 +293,7 @@ def main():
          "--attendance-alert-csv", attendance_alert_csv, "--shodan-json", shodan_json,
          "--tenure-json", tenure_json, "--company-targets-json", company_targets_json,
          "--personal-targets-json", personal_targets_json,
+         "--terakoya-targets-json", terakoya_targets_json,
          "--houjin-crm-json", houjin_crm_json,
          "--camp-roster-json", camp_roster_json,
          "--terakoya-json", terakoya_json,

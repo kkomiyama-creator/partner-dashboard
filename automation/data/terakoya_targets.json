@@ -1,0 +1,481 @@
+{
+ "basis": "11月（11/1〜11/30）",
+ "asof": "2026-11-30",
+ "avg": {
+  "appointer": 0.87,
+  "closer": 0.58
+ },
+ "note": "役割別の平均（延べ件数÷延べ稼働日）未満の人（11月に5日以上稼働・直販とKPIオーナー本人を除く）。A=平均の半分未満または大きく低下／B=平均未満で低下／C=平均未満で横ばい〜改善／D=先に稼働確認。",
+ "members": [
+  {
+   "name": "高橋雄多",
+   "company": "株式会社Wiz",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 5,
+   "base_rate": 0.0,
+   "attended": 0
+  },
+  {
+   "name": "山里泰聖",
+   "company": "株式会社Corest home",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 16,
+   "base_rate": 0.56,
+   "attended": 3
+  },
+  {
+   "name": "石橋優翔",
+   "company": "株式会社STORIA",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 10,
+   "base_rate": 0.7,
+   "attended": 3
+  },
+  {
+   "name": "中野皓雅",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 12,
+   "base_rate": 0.25,
+   "attended": 1
+  },
+  {
+   "name": "井上務",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "closer",
+   "cls": "B",
+   "base_days": 12,
+   "base_rate": 0.33,
+   "attended": 1
+  },
+  {
+   "name": "森山貴成",
+   "company": "株式会社TRIXIA",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 17,
+   "base_rate": 0.41,
+   "attended": 0
+  },
+  {
+   "name": "濱田真之介",
+   "company": "株式会社日本建装",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 20,
+   "base_rate": 0.2,
+   "attended": 0
+  },
+  {
+   "name": "鈴木崇",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 21,
+   "base_rate": 0.67,
+   "attended": 3
+  },
+  {
+   "name": "塚本静菜",
+   "company": "株式会社LIVION partners",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 16,
+   "base_rate": 0.0,
+   "attended": 1
+  },
+  {
+   "name": "長谷川拓耶",
+   "company": "株式会社JINNOVA",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 15,
+   "base_rate": 0.4,
+   "attended": 2
+  },
+  {
+   "name": "伊藤圭佑",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "closer",
+   "cls": "A",
+   "base_days": 19,
+   "base_rate": 0.21,
+   "attended": 2
+  },
+  {
+   "name": "嘉数龍磨",
+   "company": "株式会社Corest home",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 21,
+   "base_rate": 0.43,
+   "attended": 0
+  },
+  {
+   "name": "胡木真吾",
+   "company": "株式会社guidance",
+   "owner": "野崎",
+   "role": "closer",
+   "cls": "C",
+   "base_days": 6,
+   "base_rate": 0.5,
+   "attended": 0
+  },
+  {
+   "name": "濱田裕大",
+   "company": "株式会社ASG",
+   "owner": "辻",
+   "role": "closer",
+   "cls": "A",
+   "base_days": 23,
+   "base_rate": 0.09,
+   "attended": 1
+  },
+  {
+   "name": "大谷勇斗",
+   "company": "株式会社JINNOVA",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 19,
+   "base_rate": 0.32,
+   "attended": 2
+  },
+  {
+   "name": "一ノ瀬文哉",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "closer",
+   "cls": "C",
+   "base_days": 22,
+   "base_rate": 0.41,
+   "attended": 0
+  },
+  {
+   "name": "奥村亮介",
+   "company": "一興商事株式会社",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 20,
+   "base_rate": 0.35,
+   "attended": 0
+  },
+  {
+   "name": "五十嵐聖",
+   "company": "一興商事株式会社",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "B",
+   "base_days": 20,
+   "base_rate": 0.8,
+   "attended": 1
+  },
+  {
+   "name": "中川魁人",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "B",
+   "base_days": 19,
+   "base_rate": 0.58,
+   "attended": 0
+  },
+  {
+   "name": "辻坂修太朗",
+   "company": "株式会社UNIVA FIT",
+   "owner": "川上",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 21,
+   "base_rate": 0.62,
+   "attended": 0
+  },
+  {
+   "name": "一木亮太",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "closer",
+   "cls": "B",
+   "base_days": 13,
+   "base_rate": 0.54,
+   "attended": 2
+  },
+  {
+   "name": "山城輝人",
+   "company": "株式会社Corest home",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 20,
+   "base_rate": 0.6,
+   "attended": 0
+  },
+  {
+   "name": "若井勇人",
+   "company": "株式会社STORIA",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 10,
+   "base_rate": 0.2,
+   "attended": 0
+  },
+  {
+   "name": "水谷智哉",
+   "company": "株式会社LeadMore",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 19,
+   "base_rate": 0.16,
+   "attended": 0
+  },
+  {
+   "name": "吉田悠太",
+   "company": "株式会社ベスティブロ",
+   "owner": "川上",
+   "role": "closer",
+   "cls": "A",
+   "base_days": 7,
+   "base_rate": 0.0,
+   "attended": 0
+  },
+  {
+   "name": "小林巧",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 8,
+   "base_rate": 0.5,
+   "attended": 0
+  },
+  {
+   "name": "高橋崇大",
+   "company": "一興商事株式会社",
+   "owner": "辻",
+   "role": "closer",
+   "cls": "A",
+   "base_days": 12,
+   "base_rate": 0.08,
+   "attended": 0
+  },
+  {
+   "name": "落水田匡平",
+   "company": "株式会社JINNOVA",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 17,
+   "base_rate": 0.35,
+   "attended": 2
+  },
+  {
+   "name": "武田功平",
+   "company": "株式会社TRIXIA",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 16,
+   "base_rate": 0.75,
+   "attended": 1
+  },
+  {
+   "name": "熊谷康佑",
+   "company": "株式会社LeadMore",
+   "owner": "野崎",
+   "role": "closer",
+   "cls": "B",
+   "base_days": 19,
+   "base_rate": 0.32,
+   "attended": 0
+  },
+  {
+   "name": "門脇駆",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 10,
+   "base_rate": 0.4,
+   "attended": 1
+  },
+  {
+   "name": "大城翔太",
+   "company": "ティーダサポート株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 19,
+   "base_rate": 0.63,
+   "attended": 0
+  },
+  {
+   "name": "篠優",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "closer",
+   "cls": "A",
+   "base_days": 17,
+   "base_rate": 0.23,
+   "attended": 0
+  },
+  {
+   "name": "由地光輝",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 13,
+   "base_rate": 0.46,
+   "attended": 2
+  },
+  {
+   "name": "白方誠人",
+   "company": "株式会社ベスティブロ",
+   "owner": "川上",
+   "role": "closer",
+   "cls": "B",
+   "base_days": 8,
+   "base_rate": 0.38,
+   "attended": 1
+  },
+  {
+   "name": "佐藤圭将",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "B",
+   "base_days": 9,
+   "base_rate": 0.44,
+   "attended": 0
+  },
+  {
+   "name": "杉山大樹",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 10,
+   "base_rate": 0.8,
+   "attended": 1
+  },
+  {
+   "name": "兼高主税",
+   "company": "兼高推進",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 24,
+   "base_rate": 0.38,
+   "attended": 0
+  },
+  {
+   "name": "伊藤樹優",
+   "company": "株式会社ベスティブロ",
+   "owner": "川上",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 15,
+   "base_rate": 0.73,
+   "attended": 0
+  },
+  {
+   "name": "篠田直己",
+   "company": "株式会社STORIA",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 6,
+   "base_rate": 0.33,
+   "attended": 0
+  },
+  {
+   "name": "志間優志郎",
+   "company": "株式会社HEARTORA",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 20,
+   "base_rate": 0.7,
+   "attended": 0
+  },
+  {
+   "name": "木村一葵",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 8,
+   "base_rate": 0.0,
+   "attended": 0
+  },
+  {
+   "name": "福田拓未",
+   "company": "Ambitious株式会社",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 6,
+   "base_rate": 0.17,
+   "attended": 0
+  },
+  {
+   "name": "中森裕介",
+   "company": "株式会社Zembet",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "C",
+   "base_days": 6,
+   "base_rate": 0.5,
+   "attended": 0
+  },
+  {
+   "name": "中島佑悟",
+   "company": "株式会社ASG",
+   "owner": "辻",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 12,
+   "base_rate": 0.42,
+   "attended": 0
+  },
+  {
+   "name": "則次叡之",
+   "company": "株式会社HEARTORA",
+   "owner": "野崎",
+   "role": "appointer",
+   "cls": "D",
+   "base_days": 11,
+   "base_rate": 0.27,
+   "attended": 0
+  },
+  {
+   "name": "龍崎響",
+   "company": "HY株式会社",
+   "owner": "山口",
+   "role": "appointer",
+   "cls": "A",
+   "base_days": 5,
+   "base_rate": 0.4,
+   "attended": 0
+  }
+ ]
+}
