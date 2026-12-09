@@ -865,16 +865,42 @@
      "clo_seiyaku": null
     }
    ]
+  },
+  "ティーダサポート株式会社": {
+   "answered_at": "2026-12-09T14:30:00+09:00",
+   "source": "小宮山さんから口頭（12/9）",
+   "members": [
+    {
+     "id": "manual-teeda",
+     "name": "大城翔太",
+     "role": "apo",
+     "apo": null,
+     "apo_seiyaku": 4,
+     "clo_seiyaku": null
+    }
+   ]
+  },
+  "株式会社日本建装": {
+   "answered_at": "2026-12-09T14:30:00+09:00",
+   "source": "小宮山さんから口頭（12/9）",
+   "members": [
+    {
+     "id": "manual-kensou",
+     "name": "濵田真之介",
+     "role": "apo",
+     "apo": 8,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    }
+   ]
   }
  },
  "unanswered": [
   "株式会社LeadMore",
   "株式会社guidance",
   "株式会社ForMe works",
-  "株式会社日本建装",
   "株式会社ベスティブロ",
   "NEO",
-  "ティーダサポート株式会社",
   "株式会社Fit Founder",
   "株式会社K-growth",
   "株式会社Zembet",

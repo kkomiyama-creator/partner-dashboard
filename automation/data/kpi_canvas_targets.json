@@ -147,9 +147,12 @@
    ]
   },
   "株式会社日本建装": {
-   "apo_seiyaku": null,
+   "apo_seiyaku": 2,
    "clo_seiyaku": null,
-   "apo": null
+   "apo": 8,
+   "members": [
+    "濵田真之介"
+   ]
   },
   "株式会社LIVION partners": {
    "apo_seiyaku": 16,
@@ -227,9 +230,12 @@
    ]
   },
   "ティーダサポート株式会社": {
-   "apo_seiyaku": null,
+   "apo_seiyaku": 4,
    "clo_seiyaku": null,
-   "apo": null
+   "apo": null,
+   "members": [
+    "大城翔太"
+   ]
   },
   "株式会社K-growth": {
    "apo_seiyaku": null,
