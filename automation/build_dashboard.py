@@ -1008,7 +1008,7 @@ button.printbtn.active{background:var(--blue); color:#fff; border-color:var(--bl
     <b>強化対象の候補について</b>　役員会資料(2026/07/22)準拠で、測れる指標（アポ数・成約率の前期間比、成約率の絶対水準）だけから「強化対象」の候補理由を自動表示します。状態タグ／主因／次アクションはパートナー推進課が別途Google Sheetで手動運用する列で、自動判定を上書きするものではありません。<br>
     <b>取材候補の候補について</b>　アポインター／創蓄アポインター／クローザーの各ランキングに、成約数ランキング上位・前期間比の成長率が高い、の2点から「取材候補」を自動表示します。「稼働開始3ヶ月以内の新人」基準は入社日データが無いため未実装です（分かる範囲の指標のみで判定・断定はしません）。<br>
     <b>Slackトピックスについて</b>　#02_sh を含む全チャンネルから、日報フォーマットを最優先に、キーワードで定性的な投稿を抽出しています。種別分類は簡易ヒューリスティックのため誤分類の可能性があります。<br>
-    <b>現時点の制約</b>　KINTONE契約実績（クーリングオフ・キャンセル・否決の内訳）は本ダッシュボードには未搭載（ログイン必須のためMVPでは対象外）。「成約率」はアポ獲得数を分母にした参考値で、クロージング精度を示す正味成約率ではない点に注意。<br>
+    <b>現時点の制約</b>　KINTONE契約実績（クーリングオフ・キャンセル・否決の内訳）は本ダッシュボードには未搭載（ログイン必須のためMVPでは対象外）。「成約÷アポ」は期間内の成約数を期間内のアポ獲得数で割った参考値で、そのアポが成約した割合（正味成約率）ではありません。前の期間に取ったアポの成約も分子に入るため、100%を超えることがあります。<br>
     <b>更新頻度</b>　毎朝7時に自動更新（月初〜前日の実績を反映）。今すぐ最新化したい場合はClaude（チャットまたはSlack）に「ダッシュボード更新して」と伝えてください。<br>
     <b>CSV出力・PDF保存について</b>　ブラウザの許可設定によりCSVが直接保存できない場合はtxt形式で保存されます（拡張子をcsvに変更してご利用ください）。印刷ダイアログが開かない環境では、Claudeに「PDFを作って」と伝えれば同内容の正式なPDFを作成できます。
   </div>
@@ -1584,6 +1584,11 @@ function ratePill(v){
   if(v===null||v===undefined) return '<span class="pill flat">—</span>';
   const cls = v>=30 ? 'good' : v>=15 ? 'mid' : 'low';
   return `<span class="pill ${cls}">${v.toFixed(1)}%</span>`;
+}
+// 期間内の成約数÷期間内に取ったアポ数。前の期間のアポが成約すると分子だけに入り100%を超える（2026-12-09）。
+function seiyakuPerApoCell(v){
+  if(v!==null && v!==undefined && v>100) return `<span class="pill flat">${v.toFixed(1)}%</span><div class="reason-text">（期間外のアポを含む）</div>`;
+  return ratePill(v);
 }
 function headcountCell(v){ return (v===null||v===undefined) ? '—' : String(v); }
 
@@ -2277,8 +2282,8 @@ function renderAllTables(){
     {label:'売上', num:true, fmt:v=>yen(v)},
     {label:'売上Δ', num:true, cls:'diffcol', fmt:(v,r)=>deltaCell(v, companyByName.get(r[2]).delta_uriage_pct)},
     {label:'目標比(売上)', num:true, cls:'targetcol', fmt:(v,r)=>targetAchieveCell(companyByName.get(r[2]).uriage, companyTargetFor(r[2]).uriage)},
-    {label:'成約率', num:true, fmt:v=>ratePill(v)},
-    {label:'成約率Δ', num:true, cls:'diffcol', fmt:v=>deltaRateCell(v)},
+    {label:'成約÷アポ', num:true, fmt:v=>seiyakuPerApoCell(v)},
+    {label:'成約÷アポ Δ', num:true, cls:'diffcol', fmt:v=>deltaRateCell(v)},
     {label:'稼働人員数', num:true, fmt:v=>headcountCell(v)},
     {label:'目標比(稼働・当日)', num:true, cls:'targetcol', fmt:(v,r)=>(()=>{ const mh = memberHeadcount(d, r[2]); return mh ? targetAchieveCell(mh.actual, mh.target) : targetAchieveCell(0, null); })()},
     {label:'アポ達成者数', num:true, fmt:v=>headcountCell(v)},
@@ -2339,7 +2344,7 @@ function renderAllTables(){
   renderTable('t-apo', [
     {label:'順位', num:true}, {label:'名前'}, {label:'会社名', cls:'company'},
     {label:'成約数', num:true, exportRaw:true, fmt:personalKpiFmt('apo_seiyaku')},
-    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
+    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約÷アポ', num:true, fmt:v=>seiyakuPerApoCell(v)},
     {label:'取材候補', fmt:v=>interviewCell(v)}, {label:'強化対象', fmt:v=>reinforcementCell(v)},
     {label:'スポット作成数', num:true, fmt:v=>spotCountCell(v)}, {label:'最終出退勤', fmt:v=>lastInOutCell(v)},
     {label:'出勤打刻', fmt:v=>attendanceCell(v)},
@@ -2360,7 +2365,7 @@ function renderAllTables(){
   renderTable('t-soutiku', [
     {label:'順位', num:true}, {label:'名前'}, {label:'会社名', cls:'company'},
     {label:'成約数', num:true, exportRaw:true, fmt:personalKpiFmt('apo_seiyaku')},
-    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約率', num:true, fmt:v=>ratePill(v)},
+    {label:'アポ数', num:true, exportRaw:true, fmt:personalKpiFmt('apo')}, {label:'成約÷アポ', num:true, fmt:v=>seiyakuPerApoCell(v)},
     {label:'取材候補', fmt:v=>interviewCell(v)}, {label:'強化対象', fmt:v=>reinforcementCell(v)},
     {label:'スポット作成数', num:true, fmt:v=>spotCountCell(v)}, {label:'最終出退勤', fmt:v=>lastInOutCell(v)},
     {label:'出勤打刻', fmt:v=>attendanceCell(v)},
