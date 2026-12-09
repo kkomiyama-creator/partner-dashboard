@@ -1282,8 +1282,8 @@
  },
  "株式会社Fit Founder": {
   "apo": null,
-  "apo_seiyaku": null,
-  "clo_seiyaku": null,
+  "apo_seiyaku": 31,
+  "clo_seiyaku": 39,
   "chinin": null,
   "uriage": null
  },
@@ -1325,11 +1325,15 @@
   ]
  },
  "株式会社NECT": {
-  "apo": null,
-  "apo_seiyaku": null,
+  "apo": 13,
+  "apo_seiyaku": 5,
+  "uriage": null,
+  "chinin": 2,
   "clo_seiyaku": null,
-  "chinin": null,
-  "uriage": null
+  "members": [
+   "下出口雄星",
+   "西田篤矢"
+  ]
  },
  "有限会社イーティー": {
   "apo": null,

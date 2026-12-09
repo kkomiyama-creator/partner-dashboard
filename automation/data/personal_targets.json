@@ -844,6 +844,27 @@
      "clo_seiyaku": 4
     }
    ]
+  },
+  "株式会社NECT": {
+   "answered_at": "2026-12-09T10:52:00+09:00",
+   "members": [
+    {
+     "id": "a1021",
+     "name": "下出口雄星",
+     "role": "apo",
+     "apo": 7,
+     "apo_seiyaku": 2,
+     "clo_seiyaku": null
+    },
+    {
+     "id": "a1027",
+     "name": "西田篤矢",
+     "role": "apo",
+     "apo": 6,
+     "apo_seiyaku": 3,
+     "clo_seiyaku": null
+    }
+   ]
   }
  },
  "unanswered": [
@@ -857,7 +878,6 @@
   "株式会社Fit Founder",
   "株式会社K-growth",
   "株式会社Zembet",
-  "株式会社NECT",
   "有限会社イーティー",
   "株式会社ALL CONNECT",
   "井上推進",
