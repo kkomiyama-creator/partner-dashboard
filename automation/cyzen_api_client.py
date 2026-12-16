@@ -128,7 +128,9 @@ class CyzenAPIClient:
                     body = e.read().decode("utf-8", errors="replace")[:300]
                 except Exception:
                     pass
-                if e.code in RETRY_STATUS and attempt < MAX_RETRIES - 1:
+                # 50002(internal logic error)は壊れた報告が原因で何度やっても失敗するため、再試行は1回だけ(2026-12-16)
+                tries = 2 if "50002" in body else MAX_RETRIES
+                if e.code in RETRY_STATUS and attempt < tries - 1:
                     wait = (2 ** attempt) + random.random()
                     if self.verbose:
                         print(f"  [retry {attempt+1}/{MAX_RETRIES}] HTTP {e.code} -> {wait:.1f}秒待機")
