@@ -28,7 +28,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from cyzen_api_client import CyzenAPIClient, build_role_map  # noqa: E402
+from cyzen_api_client import CyzenAPIClient, CyzenAPIError, build_role_map  # noqa: E402
 from build_shodan_api import fetch_schedules  # noqa: E402
 from company_resolver import canon_name  # noqa: E402
 import csv  # noqa: E402
@@ -92,16 +92,17 @@ def fetch_kintone_done(since):
         offset += 500
 
 
-def fetch_reports(client, start, end):
-    """updated範囲は7日以内の制限があるので、6日区切りで取得する。start/endは YYYY-MM-DD。"""
-    out = []
-    d1 = datetime.date.fromisoformat(start)
-    d2 = datetime.date.fromisoformat(end)
-    while d1 <= d2:
-        d3 = min(d1 + datetime.timedelta(days=5), d2)
-        cid, cupd = None, None
+MAX_SPLITS = 100
+_split_count = [0]
+
+
+def _fetch_window(client, from_date, to_date):
+    """/reports は特定の報告を含む期間で500(internal logic error)を返すことがある(2026-12-16確認)。
+    その場合は期間を半分ずつに分けて取り直し、1分以下まで絞っても失敗する範囲だけ飛ばす。"""
+    try:
+        out, cid, cupd = [], None, None
         for _ in range(500):
-            params = {"updated_from": f"{d1}T00:00:00", "updated_to": f"{d3}T23:59:59"}
+            params = {"updated_from": from_date, "updated_to": to_date}
             if cid:
                 params["next_report_id"] = cid
                 params["next_report_updated_at"] = cupd
@@ -111,6 +112,32 @@ def fetch_reports(client, start, end):
             cid, cupd = data.get("next_report_id"), data.get("next_report_updated_at")
             if not cid or not chunk:
                 break
+        return out
+    except CyzenAPIError as e:
+        if "HTTP 500" not in str(e):
+            raise
+        a = datetime.datetime.fromisoformat(from_date)
+        b = datetime.datetime.fromisoformat(to_date)
+        # APIが全面停止しているときに分割が膨れ上がらないよう、1回の実行あたりの分割数に上限を置く
+        _split_count[0] += 1
+        if _split_count[0] > MAX_SPLITS:
+            raise
+        if (b - a).total_seconds() <= 60:
+            print(f"[警告] reports取得不可のため飛ばします: {from_date}〜{to_date}")
+            return []
+        m = a + datetime.timedelta(seconds=int((b - a).total_seconds() // 2))
+        return (_fetch_window(client, from_date, m.isoformat())
+                + _fetch_window(client, (m + datetime.timedelta(seconds=1)).isoformat(), to_date))
+
+
+def fetch_reports(client, start, end):
+    """updated範囲は7日以内の制限があるので、6日区切りで取得する。start/endは YYYY-MM-DD。"""
+    out = []
+    d1 = datetime.date.fromisoformat(start)
+    d2 = datetime.date.fromisoformat(end)
+    while d1 <= d2:
+        d3 = min(d1 + datetime.timedelta(days=5), d2)
+        out.extend(_fetch_window(client, f"{d1}T00:00:00", f"{d3}T23:59:59"))
         d1 = d3 + datetime.timedelta(days=1)
     return out
 

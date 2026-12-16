@@ -19,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cyzen_api_client import CyzenAPIClient  # noqa: E402
+from cyzen_api_client import CyzenAPIClient, CyzenAPIError  # noqa: E402
 
 DEF_ID = "3823e34f92343221313c33a08c9dbed6"
 CHUNK_DAYS = 7
@@ -34,7 +34,7 @@ def _daterange_chunks(start, end, days=CHUNK_DAYS):
         d1 = d3 + datetime.timedelta(days=1)
 
 
-def fetch_reports_page(client, from_date, to_date):
+def _fetch_reports_page_once(client, from_date, to_date):
     out = []
     cursor_id, cursor_updated = None, None
     for _ in range(500):
@@ -50,6 +50,32 @@ def fetch_reports_page(client, from_date, to_date):
         if not cursor_id or not chunk:
             return out
     raise RuntimeError("reports のページングが500回を超えました")
+
+
+MAX_SPLITS = 100
+_split_count = [0]
+
+
+def fetch_reports_page(client, from_date, to_date):
+    """Cyzen /reports は特定の報告を含む期間で500(internal logic error)を返すことがある(2026-12-16確認)。
+    その場合は期間を半分ずつに分けて取り直し、1分以下まで絞っても失敗する範囲だけ飛ばす。"""
+    try:
+        return _fetch_reports_page_once(client, from_date, to_date)
+    except CyzenAPIError as e:
+        if "HTTP 500" not in str(e):
+            raise
+        a = datetime.datetime.fromisoformat(from_date)
+        b = datetime.datetime.fromisoformat(to_date)
+        # APIが全面停止しているときに分割が膨れ上がらないよう、1回の実行あたりの分割数に上限を置く
+        _split_count[0] += 1
+        if _split_count[0] > MAX_SPLITS:
+            raise
+        if (b - a).total_seconds() <= 60:
+            print(f"[警告] reports取得不可のため飛ばします: {from_date}〜{to_date}")
+            return []
+        m = a + datetime.timedelta(seconds=int((b - a).total_seconds() // 2))
+        return (fetch_reports_page(client, from_date, m.isoformat())
+                + fetch_reports_page(client, (m + datetime.timedelta(seconds=1)).isoformat(), to_date))
 
 
 def fetch_reports(client, start, end):
